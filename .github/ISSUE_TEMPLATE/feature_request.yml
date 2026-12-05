@@ -1,0 +1,31 @@
+name: UX / Feature Suggestion
+description: Suggest an easier workflow, UI polish, or new device support
+title: "[UX / Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - TAU Installer App UX
+        - TAU Desktop / Simple Mode UX
+        - Language & Localization (EN / FR / VI)
+        - Hardware / Edition Support
+        - Android APK (Waydroid) / Web Apps
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is hard or missing for an everyday user?
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your suggested improvement
+    validations:
+      required: true

@@ -1,0 +1,55 @@
+name: Device Revive / Hardware Report
+description: Share how TAU OS ran on your old laptop, Intel MacBook, or Raspberry Pi
+title: "[Hardware]: "
+labels: ["hardware-report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Help build the **TAU OS Verified Devices List** so others know what works out of the box!
+
+  - type: input
+    id: device
+    attributes:
+      label: Device Brand, Model & Year
+      placeholder: "e.g., MacBook Pro 13-inch (2015) / Dell Inspiron 15 (2016)"
+    validations:
+      required: true
+
+  - type: input
+    id: specs
+    attributes:
+      label: CPU, RAM & Storage
+      placeholder: "e.g., Intel Pentium Gold 4417U, 4 GB RAM, 128 GB SSD"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: edition
+    attributes:
+      label: TAU OS Edition Tested
+      options:
+        - TAU OS Core (x86_64)
+        - TAU OS Lite (x86_64)
+        - TAU OS Mac Edition (x86_64)
+        - TAU OS Pi (arm64)
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: checklist
+    attributes:
+      label: What worked out of the box?
+      options:
+        - label: Booted cleanly from USB / microSD
+        - label: Wi-Fi connected
+        - label: Audio & volume keys
+        - label: Trackpad / keyboard / brightness keys
+        - label: Smooth 1080p YouTube & web browsing
+        - label: Sleep / wake worked properly
+
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes or tweaks needed
+      placeholder: "Idle RAM used, boot time, anything that needed a manual fix..."

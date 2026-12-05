@@ -1,0 +1,64 @@
+name: Bug Report
+description: Report a problem in TAU OS or the TAU Installer app
+title: "[Bug]: "
+labels: ["bug", "needs-triage"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for helping improve **TAU OS — Turn Anything Usable**. Please fill in the fields below so we can reproduce and fix the issue quickly.
+
+  - type: dropdown
+    id: edition
+    attributes:
+      label: TAU OS Edition / Component
+      options:
+        - TAU OS Core (Old Windows PC, 4 GB+ RAM)
+        - TAU OS Lite (Ultra-Old PC, 2 GB RAM)
+        - TAU OS Mac Edition (Intel MacBook 2012–2017)
+        - TAU OS Pi (Raspberry Pi 4 / 5 / 400)
+        - TAU Installer App (.exe / .dmg / .AppImage)
+        - Optional Android APK Helper (Waydroid)
+    validations:
+      required: true
+
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      placeholder: "e.g., 0.1.0"
+    validations:
+      required: true
+
+  - type: input
+    id: hardware
+    attributes:
+      label: Device Model & RAM
+      placeholder: "e.g., HP Laptop 15 (Pentium Gold, 4 GB RAM) or MacBook Air 2015 (4 GB)"
+    validations:
+      required: true
+
+  - type: textarea
+    id: what_happened
+    attributes:
+      label: What happened?
+      description: Explain in plain words what broke or felt confusing.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Opened ...
+        2. Clicked ...
+        3. Saw error ...
+    validations:
+      required: true
+
+  - type: textarea
+    id: logs
+    attributes:
+      label: Screenshots or error text (optional — remove personal info first)
+      description: Never paste passwords, Wi-Fi keys, or private tokens.

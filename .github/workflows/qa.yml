@@ -1,0 +1,24 @@
+name: TAU OS QA & Pull Request Checks
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  qa-checks:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install QA & Tauri check dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y shellcheck python3-yaml libwebkit2gtk-4.1-dev \
+            build-essential curl wget file libxdo-dev libssl-dev \
+            libayatana-appindicator3-dev librsvg2-dev
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - name: Run TAU OS QA Suite (shellcheck, configs, i18n, secret scan, cargo check)
+        run: ./tests/qa.sh
