@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Welcome to TAU OS</title>
+<style>
+  :root {
+    --bg: #0b131b; --card: #131f2b; --border: #233547;
+    --text: #eef4f8; --muted: #93a8bc; --accent: #2dd4bf; --accent2: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #102a36, var(--bg) 60%);
+    color: var(--text); padding: 28px;
+  }
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .logo {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #062126; font-weight: 800; font-size: 26px; display: grid; place-items: center;
+  }
+  h1 { margin: 0; font-size: 24px; }
+  .slogan { margin: 4px 0 0; color: var(--accent); font-size: 14px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 20px; }
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 16px;
+  }
+  .card h2 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  code {
+    background: #0d1720; color: var(--accent); padding: 2px 6px;
+    border-radius: 6px; font-size: 12px;
+  }
+  .foot { margin-top: 22px; font-size: 12px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="logo">τ</div>
+    <div>
+      <h1>Welcome to TAU OS — Turn Anything Usable</h1>
+      <p class="slogan">When you think your device is obsolete, we revive it.</p>
+    </div>
+  </div>
+  <p style="color:var(--muted);margin:0;line-height:1.5">Your computer is now fast, protected by Quad9 scam-blocking DNS, and ready for everyday web, documents, video, and cloud gaming.</p>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Essentials on Your Dock</h2>
+      <p>Browser (with ad &amp; scam blocking), Files, Disk Utility, and Terminal are pinned at the bottom of your screen.</p>
+    </div>
+    <div class="card">
+      <h2>2. Simple / Senior Mode</h2>
+      <p>Want bigger text and a locked taskbar so nothing gets moved by accident? Run <code>tau-simple-mode on</code> anytime.</p>
+    </div>
+    <div class="card">
+      <h2>3. Languages (EN / FR / VI)</h2>
+      <p>English, Quebec French, and Vietnamese (Unikey) are pre-installed. Switch keyboards from the tray icon at the bottom right.</p>
+    </div>
+    <div class="card">
+      <h2>4. Optional Android Apps (.apk)</h2>
+      <p>Need an Android app that has no web version? Run <code>sudo tau-android-setup install</code> to add Waydroid on demand.</p>
+    </div>
+  </div>
+
+  <div class="foot">This screen shows once on first boot. You can reopen it anytime with <code>tau-welcome --force</code>.</div>
+</body>
+</html>

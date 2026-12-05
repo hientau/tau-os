@@ -12,6 +12,8 @@ Lightweight, scam-safe, web-first Linux OS built on **Debian 64-bit** to give ol
 - **Mainstream & scam-safe out of the box:** Quad9 malware-blocking DNS, Chromium **uBlock Origin Lite** policy, silent security updates (`unattended-upgrades`), Flatpak app store, and pinned web apps (Gmail, YouTube, Docs, Cloud/Web Gaming, Hien Labs).
 - **Multilingual ready:** English (`en_CA`/`en_US`), French (`fr_CA` Quebec), and Vietnamese (`vi_VN`) locales + input support.
 - **Simple / Senior Mode (`tau-simple-mode`):** One-command toggle for larger text, cleaner desktop, and locked taskbar so non-technical users cannot accidentally break the UI.
+- **UI/UX First (Installer + Desktop):** Cross-platform native USB/SD Creator (`TAU-Installer.exe` / `.dmg` / `.AppImage` under `installer/`) plus a pre-themed dark bottom-dock desktop (`Arc-Dark`, `Papirus-Dark`, `Inter`, custom `tau-wave.svg` wallpaper, LightDM login branding, and first-boot welcome guide).
+- **Optional Android `.apk` support (`tau-android-setup`):** 1-click Waydroid + nested Wayland (`cage`) helper, kept OFF at boot so 4 GB RAM machines stay fast.
 - **Clean Public vs Personal split:** Public builds contain zero personal data, keys, or private IPs. Pass `--profile personal` (or run `overlays/personal/apply-personal.sh` post-install) to add **Tailscale** and personal Mac mini shortcuts.
 
 ## Repository Layout

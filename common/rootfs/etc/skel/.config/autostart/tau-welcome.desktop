@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=TAU OS Welcome
+Comment=First-boot quick start guide for TAU OS
+Exec=/usr/local/bin/tau-welcome
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true

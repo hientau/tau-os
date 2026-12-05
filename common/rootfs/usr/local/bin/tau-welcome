@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+# Opens the TAU OS First-Boot Welcome screen once per user (or anytime with --force).
+set -euo pipefail
+
+STAMP="${HOME}/.config/tau-os/welcome-done"
+if [[ "${1:-}" != "--force" && -f "${STAMP}" ]]; then
+  exit 0
+fi
+
+mkdir -p "$(dirname "${STAMP}")"
+touch "${STAMP}"
+
+WELCOME_HTML="/usr/share/tau-os/welcome.html"
+if command -v chromium >/dev/null 2>&1 && [[ -f "${WELCOME_HTML}" ]]; then
+  exec chromium --app="file://${WELCOME_HTML}" --window-size=880,620
+fi

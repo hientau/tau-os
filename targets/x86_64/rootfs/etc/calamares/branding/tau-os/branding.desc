@@ -1,0 +1,27 @@
+---
+componentName: tau-os
+welcomeStyleCalamares: false
+welcomeExpandingLogo: true
+windowExpanding: normal
+windowSize: 960px,620px
+windowPlacement: center
+
+strings:
+    productName:         TAU OS
+    shortProductName:    TAU OS
+    version:             0.1
+    shortVersion:        0.1
+    versionedName:       TAU OS 0.1 — Turn Anything Usable
+    shortVersionedName:  TAU OS 0.1
+    bootloaderEntryName: TAU OS
+    productUrl:          https://hienlabs.com
+    supportUrl:          https://blog.hienlabs.com
+
+images:
+    productWallpaper:    "/usr/share/backgrounds/tau-os/tau-wave.svg"
+
+style:
+    SidebarBackground:        "#0b131b"
+    SidebarText:              "#cbd5e1"
+    SidebarTextCurrent:       "#062126"
+    SidebarBackgroundCurrent: "#2dd4bf"

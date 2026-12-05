@@ -9,7 +9,7 @@ done
 locale-gen || true
 
 echo "[TAU OS] Ensuring executable bit on TAU tools..."
-chmod +x /usr/local/bin/tau-simple-mode 2>/dev/null || true
+chmod +x /usr/local/bin/tau-simple-mode /usr/local/bin/tau-welcome /usr/local/bin/tau-android-setup 2>/dev/null || true
 
 echo "[TAU OS] Enabling Flathub remote for Flatpak..."
 if command -v flatpak >/dev/null 2>&1; then

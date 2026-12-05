@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# Optional Android .apk support for TAU OS via Waydroid + nested Wayland (cage).
+# Kept OFF at boot so 4 GB RAM devices stay fast until the user launches Android Apps.
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage:
+  sudo tau-android-setup install        Install Waydroid + cage (nested Wayland window)
+  tau-android-setup launch              Start Android app session inside a window
+  tau-android-setup install-apk FILE    Install a local .apk file into Waydroid
+  tau-android-setup stop                Stop Waydroid container and free ~1-1.5 GB RAM
+EOF
+}
+
+cmd="${1:-}"
+case "${cmd}" in
+  install)
+    if [[ "${EUID}" -ne 0 ]]; then
+      echo "Please run with sudo: sudo tau-android-setup install" >&2
+      exit 1
+    fi
+    echo "[TAU OS] Installing Waydroid + lightweight nested Wayland (cage)..."
+    apt-get update
+    apt-get install -y curl ca-certificates cage wl-clipboard
+    curl -fsSL https://repo.waydro.id | bash
+    apt-get install -y waydroid
+    systemctl disable --now waydroid-container.service 2>/dev/null || true
+    echo "[TAU OS] Waydroid installed (disabled at boot to preserve RAM)."
+    echo "[TAU OS] Next: run 'sudo waydroid init' once, then 'tau-android-setup launch'."
+    echo "[TAU OS] Note: Raspberry Pi (arm64) runs ARM APKs natively; x86_64 PCs need ARM-compatible or translated APKs."
+    ;;
+  launch)
+    if ! command -v waydroid >/dev/null 2>&1; then
+      echo "Waydroid is not installed yet. Run: sudo tau-android-setup install" >&2
+      exit 1
+    fi
+    sudo systemctl start waydroid-container.service
+    exec cage -- waydroid show-full-ui
+    ;;
+  install-apk)
+    apk="${2:-}"
+    if [[ -z "${apk}" || ! -f "${apk}" ]]; then
+      echo "Provide an existing .apk file: tau-android-setup install-apk /path/to/app.apk" >&2
+      exit 1
+    fi
+    sudo systemctl start waydroid-container.service
+    waydroid app install "${apk}"
+    ;;
+  stop)
+    waydroid session stop 2>/dev/null || true
+    sudo systemctl stop waydroid-container.service 2>/dev/null || true
+    echo "[TAU OS] Waydroid stopped and RAM freed."
+    ;;
+  *)
+    usage
+    exit 1
+    ;;
+esac

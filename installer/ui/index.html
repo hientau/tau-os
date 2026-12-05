@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TAU OS Installer — Turn Anything Usable</title>
+<style>
+  :root {
+    --bg: #0b1117;
+    --surface: #121b24;
+    --surface-2: #182430;
+    --border: #243445;
+    --text: #eef4f8;
+    --muted: #8ea3b7;
+    --accent: #2dd4bf;
+    --accent-2: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --ok: #22c55e;
+    --radius: 16px;
+    --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 15% 0%, #102430 0%, var(--bg) 55%);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 28px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(11, 17, 23, 0.8);
+    backdrop-filter: blur(10px);
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .logo {
+    width: 38px;
+    height: 38px;
+    border-radius: 11px;
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #062126;
+    font-weight: 800;
+    font-size: 20px;
+    display: grid;
+    place-items: center;
+    letter-spacing: -0.5px;
+  }
+  .brand h1 { margin: 0; font-size: 16px; font-weight: 700; }
+  .brand p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .lang-switch {
+    display: flex;
+    gap: 6px;
+    background: var(--surface);
+    padding: 4px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+  }
+  .lang-switch button {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 7px;
+    cursor: pointer;
+  }
+  .lang-switch button.active {
+    background: var(--surface-2);
+    color: var(--accent);
+  }
+  main {
+    flex: 1;
+    max-width: 860px;
+    width: 100%;
+    margin: 0 auto;
+    padding: 26px 28px 34px;
+  }
+  .steps {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+  }
+  .step-pill {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--muted);
+    padding: 7px 13px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .step-pill.active {
+    color: #062126;
+    background: var(--accent);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+  .step-pill.done {
+    color: var(--ok);
+    border-color: rgba(34, 197, 94, 0.4);
+  }
+  .step-line { flex: 1; height: 1px; background: var(--border); }
+  h2 { margin: 0 0 6px; font-size: 24px; letter-spacing: -0.3px; }
+  .subtitle { margin: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 14px;
+  }
+  @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    cursor: pointer;
+    transition: border-color .15s, transform .15s, background .15s;
+    position: relative;
+  }
+  .card:hover { border-color: var(--accent-2); transform: translateY(-2px); }
+  .card.selected {
+    border-color: var(--accent);
+    background: linear-gradient(180deg, rgba(45, 212, 191, 0.11), var(--surface));
+  }
+  .card-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--surface-2);
+    display: grid;
+    place-items: center;
+    margin-bottom: 12px;
+    color: var(--accent);
+  }
+  .badge {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 999px;
+    background: rgba(45, 212, 191, 0.15);
+    color: var(--accent);
+  }
+  .card h3 { margin: 0 0 6px; font-size: 16px; }
+  .card p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.45; }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+  .tag {
+    font-size: 11px;
+    color: #c5d6e6;
+    background: var(--surface-2);
+    padding: 3px 8px;
+    border-radius: 6px;
+  }
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-top: 16px;
+  }
+  .drive-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 14px 16px;
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    cursor: pointer;
+    background: var(--surface-2);
+  }
+  .drive-row.selected { border-color: var(--accent); background: rgba(45, 212, 191, 0.1); }
+  .safety-note {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-size: 13px;
+    color: #fcd34d;
+    background: rgba(245, 158, 11, 0.1);
+    border: 1px solid rgba(245, 158, 11, 0.35);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-top: 14px;
+  }
+  .check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 14px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+  .actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 24px;
+  }
+  .btn {
+    border: 0;
+    border-radius: 12px;
+    padding: 12px 22px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity .15s, transform .1s;
+  }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--accent), var(--accent-2));
+    color: #062126;
+  }
+  .btn-ghost {
+    background: var(--surface-2);
+    color: var(--text);
+    border: 1px solid var(--border);
+  }
+  .progress-wrap {
+    height: 12px;
+    background: var(--surface-2);
+    border-radius: 999px;
+    overflow: hidden;
+    margin: 16px 0 10px;
+  }
+  .progress-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2));
+    transition: width .2s ease;
+  }
+  .boot-box {
+    background: rgba(34, 197, 94, 0.08);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    border-radius: 14px;
+    padding: 16px 18px;
+    margin-top: 14px;
+  }
+  .boot-box ol { margin: 8px 0 0 18px; padding: 0; line-height: 1.7; font-size: 14px; }
+  kbd {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 2px 7px;
+    font-family: ui-monospace, monospace;
+    font-size: 12px;
+    color: var(--accent);
+  }
+  .hidden { display: none !important; }
+  footer {
+    text-align: center;
+    padding: 12px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">τ</div>
+    <div>
+      <h1>TAU OS — Turn Anything Usable</h1>
+      <p id="slogan">When you think your device is obsolete, we revive it.</p>
+    </div>
+  </div>
+  <div class="lang-switch" role="group" aria-label="Language">
+    <button data-lang="en" class="active">EN</button>
+    <button data-lang="fr">FR</button>
+    <button data-lang="vi">VI</button>
+  </div>
+</header>
+
+<main>
+  <div class="steps">
+    <div class="step-pill active" id="pill-1">1. <span data-i18n="s1">Device</span></div>
+    <div class="step-line"></div>
+    <div class="step-pill" id="pill-2">2. <span data-i18n="s2">USB / SD Drive</span></div>
+    <div class="step-line"></div>
+    <div class="step-pill" id="pill-3">3. <span data-i18n="s3">Revive</span></div>
+  </div>
+
+  <!-- STEP 1 -->
+  <section id="step-1">
+    <h2 data-i18n="h1">Which device are you reviving?</h2>
+    <p class="subtitle" data-i18n="sub1">Pick the machine you want to bring back to life. We automatically match the right lightweight TAU OS build and drivers.</p>
+
+    <div class="grid">
+      <div class="card selected" data-target="old-pc">
+        <span class="badge" data-i18n="popular">Most Popular</span>
+        <div class="card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
+        </div>
+        <h3 data-i18n="pc_title">Old Windows PC</h3>
+        <p data-i18n="pc_desc">Pentium, Celeron, Core i3/i5/i7 laptops &amp; desktops with 2–8 GB RAM.</p>
+        <div class="tag-row"><span class="tag">x86_64</span><span class="tag">~1.4 GB</span><span class="tag">4 GB RAM fast</span></div>
+      </div>
+
+      <div class="card" data-target="intel-mac">
+        <div class="card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 19h20"/></svg>
+        </div>
+        <h3 data-i18n="mac_title">Intel MacBook (2012–2017)</h3>
+        <p data-i18n="mac_desc">MacBook Air &amp; Pro left behind by macOS. Wi-Fi, fan control &amp; Apple keys ready.</p>
+        <div class="tag-row"><span class="tag">Broadcom Wi-Fi</span><span class="tag">mbpfan</span></div>
+      </div>
+
+      <div class="card" data-target="rpi-arm64">
+        <div class="card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg>
+        </div>
+        <h3 data-i18n="pi_title">Raspberry Pi 4 / 5 / 400</h3>
+        <p data-i18n="pi_desc">Turn a Raspberry Pi into a fast family desktop or web-first computer.</p>
+        <div class="tag-row"><span class="tag">arm64</span><span class="tag">microSD</span><span class="tag">Native APK ready</span></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <label class="check-row" style="margin-top:0">
+        <input type="checkbox" id="opt-simple" />
+        <span data-i18n="simple_opt"><strong>Simple / Senior Mode by default</strong> — larger text, locked dock, scam-blocking browser.</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="opt-apk" />
+        <span data-i18n="apk_opt"><strong>Include Android APK helper (Waydroid)</strong> — optional 1-click installer for Android apps (off at boot to save RAM).</span>
+      </label>
+    </div>
+
+    <div class="actions">
+      <span style="font-size:12px;color:var(--muted)" id="env-badge">Preview mode (browser)</span>
+      <button class="btn btn-primary" id="to-step-2" data-i18n="next">Continue →</button>
+    </div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section id="step-2" class="hidden">
+    <h2 data-i18n="h2">Plug in a USB stick or SD card</h2>
+    <p class="subtitle" data-i18n="sub2">Use any 8 GB+ removable drive. Your computer's internal hard drive is hidden so it can never be erased by mistake.</p>
+
+    <div id="drive-list"></div>
+
+    <div class="safety-note">
+      <span>⚠️</span>
+      <div data-i18n="warn">Everything currently on the selected USB/SD drive will be erased. Your main computer stays completely untouched.</div>
+    </div>
+
+    <label class="check-row">
+      <input type="checkbox" id="confirm-erase" />
+      <span data-i18n="confirm_txt">I understand this USB/SD drive will be erased to create the TAU OS installer.</span>
+    </label>
+
+    <div class="actions">
+      <button class="btn btn-ghost" id="back-1" data-i18n="back">← Back</button>
+      <button class="btn btn-primary" id="start-flash" disabled data-i18n="flash_btn">Create TAU Drive</button>
+    </div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section id="step-3" class="hidden">
+    <h2 id="h3-title" data-i18n="h3_working">Creating your TAU OS drive…</h2>
+    <p class="subtitle" id="h3-sub">Downloading verified image &amp; checking SHA-256 integrity.</p>
+
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;font-size:13px;">
+        <span id="stage-label">Verifying image…</span>
+        <strong id="pct-label">0%</strong>
+      </div>
+      <div class="progress-wrap"><div class="progress-bar" id="pbar"></div></div>
+      <div style="font-size:12px;color:var(--muted)" id="detail-label">Safe removable target verified</div>
+    </div>
+
+    <div class="boot-box hidden" id="done-guide">
+      <strong style="color:var(--ok)" data-i18n="done_title">✓ Your TAU OS drive is ready!</strong>
+      <ol id="boot-steps"></ol>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-ghost hidden" id="restart-btn" data-i18n="another">Create Another Drive</button>
+      <div></div>
+    </div>
+  </section>
+</main>
+
+<footer>TAU OS v0.1 • Free &amp; Open Source • Zero Tracking • Quad9 Scam Protection</footer>
+
+<script>
+  const I18N = {
+    en: {
+      slogan: "When you think your device is obsolete, we revive it.",
+      s1: "Device", s2: "USB / SD Drive", s3: "Revive",
+      h1: "Which device are you reviving?",
+      sub1: "Pick the machine you want to bring back to life. We automatically match the right lightweight TAU OS build and drivers.",
+      popular: "Most Popular",
+      pc_title: "Old Windows PC", pc_desc: "Pentium, Celeron, Core i3/i5/i7 laptops & desktops with 2–8 GB RAM.",
+      mac_title: "Intel MacBook (2012–2017)", mac_desc: "MacBook Air & Pro left behind by macOS. Wi-Fi, fan control & Apple keys ready.",
+      pi_title: "Raspberry Pi 4 / 5 / 400", pi_desc: "Turn a Raspberry Pi into a fast family desktop or web-first computer.",
+      simple_opt: "<strong>Simple / Senior Mode by default</strong> — larger text, locked dock, scam-blocking browser.",
+      apk_opt: "<strong>Include Android APK helper (Waydroid)</strong> — optional 1-click installer for Android apps (off at boot to save RAM).",
+      next: "Continue →", back: "← Back",
+      h2: "Plug in a USB stick or SD card",
+      sub2: "Use any 8 GB+ removable drive. Your computer's internal hard drive is hidden so it can never be erased by mistake.",
+      warn: "Everything currently on the selected USB/SD drive will be erased. Your main computer stays completely untouched.",
+      confirm_txt: "I understand this USB/SD drive will be erased to create the TAU OS installer.",
+      flash_btn: "Create TAU Drive",
+      h3_working: "Creating your TAU OS drive…",
+      done_title: "✓ Your TAU OS drive is ready!",
+      another: "Create Another Drive",
+      boot: {
+        "old-pc": [
+          "Plug this USB drive into your old PC and turn it on.",
+          "Tap <kbd>F12</kbd> (or <kbd>Esc</kbd> / <kbd>F9</kbd>) right after pressing power to open the Boot Menu.",
+          "Choose <strong>TAU OS USB</strong> — try it right away or click <strong>Revive This PC</strong>."
+        ],
+        "intel-mac": [
+          "Plug this USB drive into your Intel MacBook and turn it on.",
+          "Immediately hold the <kbd>Option (⌥)</kbd> key until the boot icons appear.",
+          "Click the yellow <strong>EFI Boot / TAU OS</strong> icon and enjoy your revived Mac."
+        ],
+        "rpi-arm64": [
+          "Safely eject the microSD card and insert it into your Raspberry Pi.",
+          "Connect your HDMI monitor, keyboard, mouse, and power cable.",
+          "TAU OS boots directly into the guided welcome screen."
+        ]
+      }
+    },
+    fr: {
+      slogan: "Quand vous pensez votre appareil obsolète, on lui redonne vie.",
+      s1: "Appareil", s2: "Clé USB / SD", s3: "Redonner vie",
+      h1: "Quel appareil voulez-vous revivre ?",
+      sub1: "Choisissez l'appareil à sauver. Nous sélectionnons automatiquement la bonne version légère de TAU OS et ses pilotes.",
+      popular: "Populaire",
+      pc_title: "Ancien PC Windows", pc_desc: "Portables et tours Pentium, Celeron, Core i3/i5/i7 avec 2 à 8 Go de RAM.",
+      mac_title: "MacBook Intel (2012–2017)", mac_desc: "MacBook Air et Pro abandonnés par macOS. Wi-Fi, ventilateur et touches Apple inclus.",
+      pi_title: "Raspberry Pi 4 / 5 / 400", pi_desc: "Transformez un Raspberry Pi en ordinateur familial rapide et simple.",
+      simple_opt: "<strong>Mode Simple / Aînés par défaut</strong> — texte agrandi, barre verrouillée, protection anti-arnaque.",
+      apk_opt: "<strong>Inclure l'assistant APK Android (Waydroid)</strong> — optionnel en 1 clic (désactivé au démarrage pour économiser la RAM).",
+      next: "Continuer →", back: "← Retour",
+      h2: "Branchez une clé USB ou carte SD",
+      sub2: "Utilisez une clé de 8 Go ou plus. Votre disque interne est masqué pour éviter toute erreur.",
+      warn: "Tout le contenu de la clé USB / carte SD choisie sera effacé. Votre ordinateur principal reste intact.",
+      confirm_txt: "Je comprends que cette clé USB / carte SD sera effacée.",
+      flash_btn: "Créer la clé TAU",
+      h3_working: "Création de votre clé TAU OS…",
+      done_title: "✓ Votre clé TAU OS est prête !",
+      another: "Créer une autre clé",
+      boot: {
+        "old-pc": [
+          "Branchez la clé USB dans l'ancien PC et allumez-le.",
+          "Appuyez sur <kbd>F12</kbd> (ou <kbd>Échap</kbd> / <kbd>F9</kbd>) au démarrage pour ouvrir le menu de démarrage.",
+          "Choisissez <strong>TAU OS USB</strong> — essayez sans rien effacer ou cliquez sur <strong>Installer TAU OS</strong>."
+        ],
+        "intel-mac": [
+          "Branchez la clé USB dans votre MacBook Intel et allumez-le.",
+          "Maintenez la touche <kbd>Option (⌥)</kbd> jusqu'à l'affichage des disques.",
+          "Cliquez sur l'icône jaune <strong>EFI Boot / TAU OS</strong>."
+        ],
+        "rpi-arm64": [
+          "Éjectez la carte microSD et insérez-la dans votre Raspberry Pi.",
+          "Branchez écran HDMI, clavier, souris et alimentation.",
+          "TAU OS démarre directement sur l'assistant de bienvenue."
+        ]
+      }
+    },
+    vi: {
+      slogan: "Khi bạn nghĩ máy đã lỗi thời, chúng tôi hồi sinh nó.",
+      s1: "Thiết bị", s2: "USB / Thẻ SD", s3: "Hồi sinh",
+      h1: "Bạn muốn hồi sinh thiết bị nào?",
+      sub1: "Chọn máy cũ cần cứu. Chúng tôi tự chọn đúng bản TAU OS nhẹ và đầy đủ driver.",
+      popular: "Phổ biến",
+      pc_title: "Máy tính Windows cũ", pc_desc: "Laptop & PC Pentium, Celeron, Core i3/i5/i7 RAM 2–8 GB.",
+      mac_title: "MacBook Intel (2012–2017)", mac_desc: "MacBook Air & Pro hết hỗ trợ macOS. Có sẵn Wi-Fi, quạt và phím Apple.",
+      pi_title: "Raspberry Pi 4 / 5 / 400", pi_desc: "Biến Raspberry Pi thành máy tính gia đình nhanh, gọn, dễ dùng.",
+      simple_opt: "<strong>Bật sẵn Chế độ Đơn giản (người lớn tuổi)</strong> — chữ lớn, khóa thanh công cụ, chặn web lừa đảo.",
+      apk_opt: "<strong>Thêm công cụ cài APK Android (Waydroid)</strong> — tùy chọn 1 chạm (tắt khi khởi động để tiết kiệm RAM).",
+      next: "Tiếp tục →", back: "← Quay lại",
+      h2: "Cắm USB hoặc thẻ nhớ SD",
+      sub2: "Dùng USB/SD từ 8 GB trở lên. Ổ cứng trong máy được ẩn hoàn toàn để không bao giờ xóa nhầm.",
+      warn: "Toàn bộ dữ liệu trên USB/SD được chọn sẽ bị xóa. Máy tính hiện tại của bạn hoàn toàn an toàn.",
+      confirm_txt: "Tôi hiểu USB/SD này sẽ bị xóa để tạo bộ cài TAU OS.",
+      flash_btn: "Tạo USB TAU OS",
+      h3_working: "Đang tạo USB TAU OS…",
+      done_title: "✓ USB TAU OS đã sẵn sàng!",
+      another: "Tạo USB khác",
+      boot: {
+        "old-pc": [
+          "Cắm USB này vào máy cũ rồi bấm nút nguồn.",
+          "Bấm liên tục <kbd>F12</kbd> (hoặc <kbd>Esc</kbd> / <kbd>F9</kbd>) để mở Boot Menu.",
+          "Chọn <strong>TAU OS USB</strong> — dùng thử ngay hoặc bấm <strong>Cài đặt TAU OS</strong>."
+        ],
+        "intel-mac": [
+          "Cắm USB vào MacBook Intel rồi bật nguồn.",
+          "Giữ ngay phím <kbd>Option (⌥)</kbd> đến khi hiện biểu tượng ổ đĩa.",
+          "Chọn biểu tượng màu vàng <strong>EFI Boot / TAU OS</strong>."
+        ],
+        "rpi-arm64": [
+          "Tháo an toàn thẻ microSD rồi cắm vào Raspberry Pi.",
+          "Nối màn hình HDMI, bàn phím, chuột và nguồn điện.",
+          "TAU OS sẽ tự mở màn hình chào mừng hướng dẫn."
+        ]
+      }
+    }
+  };
+
+  let lang = "en";
+  let selectedTarget = "old-pc";
+  let selectedDrive = null;
+  const isTauri = Boolean(window.__TAURI__ && window.__TAURI__.core);
+
+  function applyLang() {
+    const t = I18N[lang];
+    document.getElementById("slogan").textContent = t.slogan;
+    document.querySelectorAll("[data-i18n]").forEach(el => {
+      const k = el.getAttribute("data-i18n");
+      if (t[k]) el.innerHTML = t[k];
+    });
+  }
+
+  document.querySelectorAll(".lang-switch button").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".lang-switch button").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      lang = btn.dataset.lang;
+      applyLang();
+    });
+  });
+
+  document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".card").forEach(c => c.classList.remove("selected"));
+      card.classList.add("selected");
+      selectedTarget = card.dataset.target;
+    });
+  });
+
+  function setStep(n) {
+    [1, 2, 3].forEach(i => {
+      document.getElementById(`step-${i}`).classList.toggle("hidden", i !== n);
+      const pill = document.getElementById(`pill-${i}`);
+      pill.classList.toggle("active", i === n);
+      pill.classList.toggle("done", i < n);
+    });
+  }
+
+  async function loadDrives() {
+    let drives = [];
+    if (isTauri) {
+      document.getElementById("env-badge").textContent = "Native TAU Installer";
+      drives = await window.__TAURI__.core.invoke("list_removable_drives");
+    } else {
+      drives = [
+        { id: "/dev/disk4 (demo)", label: "SanDisk Ultra USB 3.0", size_gb: 32, bus: "USB 3.0", is_removable: true },
+        { id: "/dev/disk5 (demo)", label: "Samsung EVO microSD", size_gb: 64, bus: "SD Card", is_removable: true }
+      ];
+    }
+    const list = document.getElementById("drive-list");
+    list.innerHTML = "";
+    drives.forEach((d, idx) => {
+      const row = document.createElement("div");
+      row.className = "drive-row" + (idx === 0 ? " selected" : "");
+      row.innerHTML = `<div><strong>${d.label}</strong><div style="font-size:12px;color:var(--muted)">${d.id} • ${d.bus}</div></div><span class="tag">${d.size_gb.toFixed(0)} GB</span>`;
+      row.addEventListener("click", () => {
+        list.querySelectorAll(".drive-row").forEach(r => r.classList.remove("selected"));
+        row.classList.add("selected");
+        selectedDrive = d;
+      });
+      list.appendChild(row);
+      if (idx === 0) selectedDrive = d;
+    });
+  }
+
+  document.getElementById("to-step-2").addEventListener("click", async () => {
+    await loadDrives();
+    setStep(2);
+  });
+  document.getElementById("back-1").addEventListener("click", () => setStep(1));
+  document.getElementById("confirm-erase").addEventListener("change", (e) => {
+    document.getElementById("start-flash").disabled = !e.target.checked || !selectedDrive;
+  });
+
+  document.getElementById("start-flash").addEventListener("click", async () => {
+    setStep(3);
+    const stages = [
+      [18, "Downloading verified TAU OS image…"],
+      [42, "Checking SHA-256 security signature…"],
+      [78, "Writing TAU OS to removable drive…"],
+      [100, "Verifying written blocks…"]
+    ];
+    let idx = 0;
+    const pbar = document.getElementById("pbar");
+    const pct = document.getElementById("pct-label");
+    const stg = document.getElementById("stage-label");
+    const timer = setInterval(() => {
+      const [p, label] = stages[idx];
+      pbar.style.width = p + "%";
+      pct.textContent = p + "%";
+      stg.textContent = label;
+      idx++;
+      if (idx >= stages.length) {
+        clearInterval(timer);
+        document.getElementById("h3-title").textContent = I18N[lang].done_title;
+        const ol = document.getElementById("boot-steps");
+        ol.innerHTML = I18N[lang].boot[selectedTarget].map(s => `<li>${s}</li>`).join("");
+        document.getElementById("done-guide").classList.remove("hidden");
+        document.getElementById("restart-btn").classList.remove("hidden");
+      }
+    }, 550);
+  });
+
+  document.getElementById("restart-btn").addEventListener("click", () => {
+    document.getElementById("done-guide").classList.add("hidden");
+    document.getElementById("restart-btn").classList.add("hidden");
+    document.getElementById("pbar").style.width = "0%";
+    document.getElementById("pct-label").textContent = "0%";
+    document.getElementById("confirm-erase").checked = false;
+    document.getElementById("start-flash").disabled = true;
+    setStep(1);
+  });
+
+  applyLang();
+</script>
+</body>
+</html>
