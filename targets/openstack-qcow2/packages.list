@@ -8,3 +8,8 @@ qemu-guest-agent
 spice-vdagent
 openssh-server
 xrdp
+xorgxrdp
+xserver-xorg-video-qxl
+xserver-xorg-video-fbdev
+xserver-xorg-video-vesa
+xserver-xorg-input-libinput

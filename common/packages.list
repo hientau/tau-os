@@ -1,6 +1,8 @@
 # TAU OS shared core packages (Debian 12/13, x86_64 & arm64)
 
 # Lightweight desktop & login
+xserver-xorg
+dbus-x11
 xfce4
 xfce4-whiskermenu-plugin
 xfce4-power-manager

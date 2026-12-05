@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# TAU OS 1-click installer for pure-Rust Craft Apps:
+#   - PdfCraft   (storytold/pdfcraft   — Acrobat Pro replacement, Apache-2.0)
+#   - LightCraft (storytold/lightcraft — Adobe Lightroom replacement, Apache-2.0)
+#   - WordCraft  (storytold/wordcraft  — Word processor, Apache-2.0)
+#   - PhotoCraft (storytold/photocraft — Photoshop replacement, Apache-2.0)
+#   - CraftVNC   (hientau/CraftVNC     — Pure-Rust VNC + SSH tunnel client, MIT/Apache-2.0)
+set -euo pipefail
+
+usage() {
+  cat <<'EOF'
+Usage:
+  tau-craft-apps list
+  tau-craft-apps install <pdfcraft|lightcraft|wordcraft|photocraft|craftvnc|all>
+EOF
+}
+
+detect_arch() {
+  case "$(uname -m)" in
+    x86_64|amd64) echo "x86_64" ;;
+    aarch64|arm64) echo "aarch64" ;;
+    *) echo "Unsupported architecture: $(uname -m)" >&2; exit 1 ;;
+  esac
+}
+
+install_storytold_deb() {
+  local repo="$1"
+  local label="$2"
+  local arch
+  arch="$(detect_arch)"
+  echo "[tau-craft-apps] Fetching latest ${label} (${repo}) for ${arch}..."
+
+  local url
+  url="$(python3 - "${repo}" "${arch}" <<'PY'
+import json, sys, urllib.request
+repo, arch = sys.argv[1], sys.argv[2]
+req = urllib.request.Request(
+    f"https://api.github.com/repos/{repo}/releases/latest",
+    headers={"User-Agent": "tau-craft-apps", "Accept": "application/vnd.github+json"},
+)
+rel = json.loads(urllib.request.urlopen(req, timeout=20).read().decode())
+arch_tokens = ["x86_64", "amd64"] if arch == "x86_64" else ["aarch64", "arm64"]
+for asset in rel.get("assets", []):
+    name = asset.get("name", "")
+    if name.endswith(".deb") and any(t in name for t in arch_tokens):
+        print(asset["browser_download_url"])
+        sys.exit(0)
+sys.exit(1)
+PY
+)" || {
+    echo "[tau-craft-apps] Could not find a matching .deb asset for ${repo} (${arch})." >&2
+    return 1
+  }
+
+  local tmp
+  tmp="$(mktemp /tmp/tau-craft-XXXXXX.deb)"
+  trap 'rm -f "${tmp}"' RETURN
+  curl -fL --progress-bar "${url}" -o "${tmp}"
+  sudo apt-get update -qq
+  sudo apt-get install -y "${tmp}"
+  echo "[tau-craft-apps] Installed ${label} cleanly."
+}
+
+install_craftvnc() {
+  local arch
+  arch="$(detect_arch)"
+  echo "[tau-craft-apps] CraftVNC source & releases: https://github.com/hientau/CraftVNC"
+  if [[ "${arch}" != "x86_64" ]]; then
+    echo "[tau-craft-apps] Prebuilt Linux tarball currently targets x86_64; build from source with 'cargo build --release'."
+    return 0
+  fi
+  echo "[tau-craft-apps] Download the latest craftvnc-linux-x86_64.tar.gz artifact from https://github.com/hientau/CraftVNC/actions or Releases."
+}
+
+cmd="${1:-}"
+case "${cmd}" in
+  list)
+    cat <<'EOF'
+Available Craft Apps for TAU OS (pure Rust, open source):
+  pdfcraft    - PdfCraft   (Acrobat Pro replacement)     https://github.com/storytold/pdfcraft
+  lightcraft  - LightCraft (Adobe Lightroom replacement) https://github.com/storytold/lightcraft
+  wordcraft   - WordCraft  (Word processor)              https://github.com/storytold/wordcraft
+  photocraft  - PhotoCraft (Photoshop replacement)       https://github.com/storytold/photocraft
+  craftvnc    - CraftVNC   (VNC + SSH tunnel client)     https://github.com/hientau/CraftVNC
+EOF
+    ;;
+  install)
+    app="${2:-}"
+    case "${app}" in
+      pdfcraft)   install_storytold_deb "storytold/pdfcraft" "PdfCraft" ;;
+      lightcraft) install_storytold_deb "storytold/lightcraft" "LightCraft" ;;
+      wordcraft)  install_storytold_deb "storytold/wordcraft" "WordCraft" ;;
+      photocraft) install_storytold_deb "storytold/photocraft" "PhotoCraft" ;;
+      craftvnc)   install_craftvnc ;;
+      all)
+        install_storytold_deb "storytold/pdfcraft" "PdfCraft"
+        install_storytold_deb "storytold/lightcraft" "LightCraft"
+        install_craftvnc
+        ;;
+      *) usage; exit 1 ;;
+    esac
+    ;;
+  *)
+    usage
+    exit 1
+    ;;
+esac

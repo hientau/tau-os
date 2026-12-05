@@ -19,10 +19,18 @@ if [[ -f /boot/grub/grub.cfg ]] && grep -qE 'root=/dev/(mapper/)?loop' /boot/gru
   fi
 fi
 
-echo "[TAU OS OpenStack] Enabling cloud-init, qemu-guest-agent, and spice-vdagent..."
+echo "[TAU OS OpenStack] Configuring XFCE session for LightDM and xrdp..."
+echo "startxfce4" > /etc/skel/.xsession
+chmod 644 /etc/skel/.xsession
+if getent passwd xrdp >/dev/null 2>&1 && getent group ssl-cert >/dev/null 2>&1; then
+  usermod -aG ssl-cert xrdp || true
+fi
+
+echo "[TAU OS OpenStack] Enabling cloud-init, qemu-guest-agent, spice-vdagent, lightdm, and xrdp..."
 systemctl enable cloud-init.service cloud-init-local.service cloud-config.service cloud-final.service 2>/dev/null || true
 systemctl enable qemu-guest-agent.service 2>/dev/null || true
 systemctl enable spice-vdagent.service 2>/dev/null || true
+systemctl enable lightdm.service xrdp.service 2>/dev/null || true
 
 echo "[TAU OS OpenStack] Cleaning machine-id and SSH host keys for fresh cloud first-boot..."
 truncate -s 0 /etc/machine-id || true

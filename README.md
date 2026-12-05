@@ -6,9 +6,11 @@ Lightweight, scam-safe, web-first Linux OS built on **Debian 64-bit** to give ol
 
 ## Design Goals
 - **Runs fast on 4 GB RAM:** ~350–450 MB RAM at idle (XFCE + `zRAM` `zstd` compression + Chromium Memory Saver).
-- **One shared base, two targets:**
-  - **`x86_64` (`.iso`):** Old Intel/AMD PCs (e.g., Pentium Gold 4 GB laptops) and **2012–2017 Intel MacBooks** (Broadcom Wi-Fi firmware + `mbpfan` + Apple Fn/trackpad defaults baked in).
+- **One shared base, three targets:**
+  - **`x86_64` (`.iso`):** Old Intel/AMD PCs (e.g., Pentium Gold 4 GB laptops), Intel/AMD Chromebooks (with MrChromebox UEFI), and **2012–2017 Intel MacBooks** (Broadcom Wi-Fi firmware + `mbpfan` + Apple Fn/trackpad defaults baked in).
   - **`arm64` (`.img.xz`):** **Raspberry Pi 4 / 5 / 400** via Raspberry Pi `pi-gen`.
+  - **OpenStack / KVM / Proxmox VirtIO (`.qcow2`):** Cloud desktop image with VirtIO drivers, `cloud-init`, QEMU Guest Agent, Xorg/LightDM, and `xrdp` ready out of the box (verified on OVHcloud `BHS5`).
+- **1-click Pure-Rust Craft App Suite (`tau-craft-apps`):** Optional installer for [PdfCraft](https://github.com/storytold/pdfcraft) *(Acrobat Pro replacement)*, [LightCraft](https://github.com/storytold/lightcraft) *(Adobe Lightroom replacement)*, [WordCraft](https://github.com/storytold/wordcraft), [PhotoCraft](https://github.com/storytold/photocraft), and [CraftVNC](https://github.com/hientau/CraftVNC) *(pure-Rust VNC + SSH tunnel client)*.
 - **Mainstream & scam-safe out of the box:** Quad9 malware-blocking DNS, Chromium **uBlock Origin Lite** policy, silent security updates (`unattended-upgrades`), Flatpak app store, and pinned web apps (Gmail, YouTube, Docs, Cloud/Web Gaming, Hien Labs).
 - **Multilingual ready:** English (`en_CA`/`en_US`), French (`fr_CA` Quebec), and Vietnamese (`vi_VN`) locales + input support.
 - **Simple / Senior Mode (`tau-simple-mode`):** One-command toggle for larger text, cleaner desktop, and locked taskbar so non-technical users cannot accidentally break the UI.
