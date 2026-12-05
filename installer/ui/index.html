@@ -119,7 +119,7 @@
   .subtitle { margin: 0 0 22px; color: var(--muted); font-size: 14px; line-height: 1.5; }
   .grid {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 14px;
   }
   @media (max-width: 720px) { .grid { grid-template-columns: 1fr; } }
@@ -309,16 +309,25 @@
         <div class="card-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
         </div>
-        <h3 data-i18n="pc_title">Old Windows PC</h3>
-        <p data-i18n="pc_desc">Pentium, Celeron, Core i3/i5/i7 laptops &amp; desktops with 2–8 GB RAM.</p>
-        <div class="tag-row"><span class="tag">x86_64</span><span class="tag">~1.4 GB</span><span class="tag">4 GB RAM fast</span></div>
+        <h3 data-i18n="pc_title">TAU Core — Old Windows PC</h3>
+        <p data-i18n="pc_desc">Pentium, Celeron, Core i3/i5/i7 laptops &amp; desktops with 4–8 GB RAM.</p>
+        <div class="tag-row"><span class="tag">x86_64</span><span class="tag">~1.4 GB</span><span class="tag">400 MB idle</span></div>
+      </div>
+
+      <div class="card" data-target="pc-lite">
+        <div class="card-icon">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <h3 data-i18n="lite_title">TAU Lite — Ultra-Old (2 GB RAM)</h3>
+        <p data-i18n="lite_desc">2 GB RAM netbooks &amp; 32 GB eMMC laptops. Web-only, ultra-light, 150% zRAM.</p>
+        <div class="tag-row"><span class="tag">x86_64</span><span class="tag">~0.9 GB</span><span class="tag">260 MB idle</span></div>
       </div>
 
       <div class="card" data-target="intel-mac">
         <div class="card-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="12" rx="2"/><path d="M2 19h20"/></svg>
         </div>
-        <h3 data-i18n="mac_title">Intel MacBook (2012–2017)</h3>
+        <h3 data-i18n="mac_title">TAU Mac — Intel MacBook (2012–2017)</h3>
         <p data-i18n="mac_desc">MacBook Air &amp; Pro left behind by macOS. Wi-Fi, fan control &amp; Apple keys ready.</p>
         <div class="tag-row"><span class="tag">Broadcom Wi-Fi</span><span class="tag">mbpfan</span></div>
       </div>
@@ -327,9 +336,9 @@
         <div class="card-icon">
           <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"/><path d="M9 1v4M15 1v4M9 19v4M15 19v4M1 9h4M1 15h4M19 9h4M19 15h4"/></svg>
         </div>
-        <h3 data-i18n="pi_title">Raspberry Pi 4 / 5 / 400</h3>
+        <h3 data-i18n="pi_title">TAU Pi — Raspberry Pi 4 / 5 / 400</h3>
         <p data-i18n="pi_desc">Turn a Raspberry Pi into a fast family desktop or web-first computer.</p>
-        <div class="tag-row"><span class="tag">arm64</span><span class="tag">microSD</span><span class="tag">Native APK ready</span></div>
+        <div class="tag-row"><span class="tag">arm64</span><span class="tag">microSD</span><span class="tag">Native APK</span></div>
       </div>
     </div>
 
@@ -409,9 +418,10 @@
       h1: "Which device are you reviving?",
       sub1: "Pick the machine you want to bring back to life. We automatically match the right lightweight TAU OS build and drivers.",
       popular: "Most Popular",
-      pc_title: "Old Windows PC", pc_desc: "Pentium, Celeron, Core i3/i5/i7 laptops & desktops with 2–8 GB RAM.",
-      mac_title: "Intel MacBook (2012–2017)", mac_desc: "MacBook Air & Pro left behind by macOS. Wi-Fi, fan control & Apple keys ready.",
-      pi_title: "Raspberry Pi 4 / 5 / 400", pi_desc: "Turn a Raspberry Pi into a fast family desktop or web-first computer.",
+      pc_title: "TAU Core — Old Windows PC", pc_desc: "Pentium, Celeron, Core i3/i5/i7 laptops & desktops with 4–8 GB RAM.",
+      lite_title: "TAU Lite — Ultra-Old (2 GB RAM)", lite_desc: "2 GB RAM netbooks & 32 GB eMMC laptops. Web-only, ultra-light, 150% zRAM.",
+      mac_title: "TAU Mac — Intel MacBook (2012–2017)", mac_desc: "MacBook Air & Pro left behind by macOS. Wi-Fi, fan control & Apple keys ready.",
+      pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Turn a Raspberry Pi into a fast family desktop or web-first computer.",
       simple_opt: "<strong>Simple / Senior Mode by default</strong> — larger text, locked dock, scam-blocking browser.",
       apk_opt: "<strong>Include Android APK helper (Waydroid)</strong> — optional 1-click installer for Android apps (off at boot to save RAM).",
       next: "Continue →", back: "← Back",
@@ -428,6 +438,11 @@
           "Plug this USB drive into your old PC and turn it on.",
           "Tap <kbd>F12</kbd> (or <kbd>Esc</kbd> / <kbd>F9</kbd>) right after pressing power to open the Boot Menu.",
           "Choose <strong>TAU OS USB</strong> — try it right away or click <strong>Revive This PC</strong>."
+        ],
+        "pc-lite": [
+          "Plug this USB drive into your 2 GB laptop/netbook and turn it on.",
+          "Tap <kbd>F12</kbd> (or <kbd>Esc</kbd> / <kbd>F2</kbd>) at power-on for the Boot Menu.",
+          "Pick <strong>TAU OS Lite USB</strong> — boots fast even on 2 GB RAM &amp; 32 GB eMMC."
         ],
         "intel-mac": [
           "Plug this USB drive into your Intel MacBook and turn it on.",
@@ -447,9 +462,10 @@
       h1: "Quel appareil voulez-vous revivre ?",
       sub1: "Choisissez l'appareil à sauver. Nous sélectionnons automatiquement la bonne version légère de TAU OS et ses pilotes.",
       popular: "Populaire",
-      pc_title: "Ancien PC Windows", pc_desc: "Portables et tours Pentium, Celeron, Core i3/i5/i7 avec 2 à 8 Go de RAM.",
-      mac_title: "MacBook Intel (2012–2017)", mac_desc: "MacBook Air et Pro abandonnés par macOS. Wi-Fi, ventilateur et touches Apple inclus.",
-      pi_title: "Raspberry Pi 4 / 5 / 400", pi_desc: "Transformez un Raspberry Pi en ordinateur familial rapide et simple.",
+      pc_title: "TAU Core — Ancien PC Windows", pc_desc: "Portables et tours Pentium, Celeron, Core i3/i5/i7 avec 4 à 8 Go de RAM.",
+      lite_title: "TAU Lite — Très vieux PC (2 Go RAM)", lite_desc: "Netbooks 2 Go RAM et 32 Go eMMC. 100 % web, ultra léger, zRAM 150 %.",
+      mac_title: "TAU Mac — MacBook Intel (2012–2017)", mac_desc: "MacBook Air et Pro abandonnés par macOS. Wi-Fi, ventilateur et touches Apple inclus.",
+      pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Transformez un Raspberry Pi en ordinateur familial rapide et simple.",
       simple_opt: "<strong>Mode Simple / Aînés par défaut</strong> — texte agrandi, barre verrouillée, protection anti-arnaque.",
       apk_opt: "<strong>Inclure l'assistant APK Android (Waydroid)</strong> — optionnel en 1 clic (désactivé au démarrage pour économiser la RAM).",
       next: "Continuer →", back: "← Retour",
@@ -466,6 +482,11 @@
           "Branchez la clé USB dans l'ancien PC et allumez-le.",
           "Appuyez sur <kbd>F12</kbd> (ou <kbd>Échap</kbd> / <kbd>F9</kbd>) au démarrage pour ouvrir le menu de démarrage.",
           "Choisissez <strong>TAU OS USB</strong> — essayez sans rien effacer ou cliquez sur <strong>Installer TAU OS</strong>."
+        ],
+        "pc-lite": [
+          "Branchez la clé USB dans votre portable 2 Go et allumez-le.",
+          "Appuyez sur <kbd>F12</kbd> (ou <kbd>Échap</kbd> / <kbd>F2</kbd>) pour le menu de démarrage.",
+          "Choisissez <strong>TAU OS Lite USB</strong> — rapide même avec 2 Go de RAM."
         ],
         "intel-mac": [
           "Branchez la clé USB dans votre MacBook Intel et allumez-le.",
@@ -485,9 +506,10 @@
       h1: "Bạn muốn hồi sinh thiết bị nào?",
       sub1: "Chọn máy cũ cần cứu. Chúng tôi tự chọn đúng bản TAU OS nhẹ và đầy đủ driver.",
       popular: "Phổ biến",
-      pc_title: "Máy tính Windows cũ", pc_desc: "Laptop & PC Pentium, Celeron, Core i3/i5/i7 RAM 2–8 GB.",
-      mac_title: "MacBook Intel (2012–2017)", mac_desc: "MacBook Air & Pro hết hỗ trợ macOS. Có sẵn Wi-Fi, quạt và phím Apple.",
-      pi_title: "Raspberry Pi 4 / 5 / 400", pi_desc: "Biến Raspberry Pi thành máy tính gia đình nhanh, gọn, dễ dùng.",
+      pc_title: "TAU Core — Máy Windows cũ", pc_desc: "Laptop & PC Pentium, Celeron, Core i3/i5/i7 RAM 4–8 GB.",
+      lite_title: "TAU Lite — Máy rất cũ (2 GB RAM)", lite_desc: "Netbook RAM 2 GB, ổ eMMC 32 GB. Tập trung web, siêu nhẹ, zRAM 150%.",
+      mac_title: "TAU Mac — MacBook Intel (2012–2017)", mac_desc: "MacBook Air & Pro hết hỗ trợ macOS. Có sẵn Wi-Fi, quạt và phím Apple.",
+      pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Biến Raspberry Pi thành máy tính gia đình nhanh, gọn, dễ dùng.",
       simple_opt: "<strong>Bật sẵn Chế độ Đơn giản (người lớn tuổi)</strong> — chữ lớn, khóa thanh công cụ, chặn web lừa đảo.",
       apk_opt: "<strong>Thêm công cụ cài APK Android (Waydroid)</strong> — tùy chọn 1 chạm (tắt khi khởi động để tiết kiệm RAM).",
       next: "Tiếp tục →", back: "← Quay lại",
@@ -504,6 +526,11 @@
           "Cắm USB này vào máy cũ rồi bấm nút nguồn.",
           "Bấm liên tục <kbd>F12</kbd> (hoặc <kbd>Esc</kbd> / <kbd>F9</kbd>) để mở Boot Menu.",
           "Chọn <strong>TAU OS USB</strong> — dùng thử ngay hoặc bấm <strong>Cài đặt TAU OS</strong>."
+        ],
+        "pc-lite": [
+          "Cắm USB vào máy 2 GB RAM rồi bật nguồn.",
+          "Bấm <kbd>F12</kbd> (hoặc <kbd>Esc</kbd> / <kbd>F2</kbd>) để mở Boot Menu.",
+          "Chọn <strong>TAU OS Lite USB</strong> — chạy mượt ngay cả với 2 GB RAM."
         ],
         "intel-mac": [
           "Cắm USB vào MacBook Intel rồi bật nguồn.",
