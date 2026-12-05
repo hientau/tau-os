@@ -9,11 +9,14 @@ for mod in virtio_pci virtio_blk virtio_scsi virtio_net virtio_gpu virtio_balloo
 done
 update-initramfs -u || true
 
-echo "[TAU OS OpenStack] Configuring GRUB serial console for OpenStack console logs..."
-if [[ -f /etc/default/grub ]]; then
-  sed -i 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet console=tty0 console=ttyS0,115200n8"/' /etc/default/grub
-  grep -q '^GRUB_TERMINAL=' /etc/default/grub || echo 'GRUB_TERMINAL="console serial"' >> /etc/default/grub
-  update-grub || true
+echo "[TAU OS OpenStack] Verifying GRUB uses UUID root (never loopback device)..."
+# Debian genericcloud already ships serial console (tty0 + ttyS0,115200) and root=UUID=... in grub.cfg.
+# Running update-grub inside a kpartx/loopback chroot would hardcode root=/dev/mapper/loop0p1 and break boot!
+if [[ -f /boot/grub/grub.cfg ]] && grep -qE 'root=/dev/(mapper/)?loop' /boot/grub/grub.cfg; then
+  ROOT_UUID="$(findmnt -no UUID / 2>/dev/null || blkid -s UUID -o value "$(findmnt -no SOURCE /)" 2>/dev/null || true)"
+  if [[ -n "${ROOT_UUID}" ]]; then
+    sed -i -E "s|root=/dev/(mapper/)?loop[^ ]+|root=UUID=${ROOT_UUID}|g" /boot/grub/grub.cfg
+  fi
 fi
 
 echo "[TAU OS OpenStack] Enabling cloud-init, qemu-guest-agent, and spice-vdagent..."
