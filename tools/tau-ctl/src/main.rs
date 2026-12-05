@@ -1,0 +1,284 @@
+use std::env;
+use std::fs;
+use std::path::Path;
+use std::process::{Command, ExitCode};
+
+#[derive(Debug, PartialEq, Eq)]
+pub struct HardwareProfile {
+    pub arch: String,
+    pub ram_mb: u64,
+    pub is_apple_mac: bool,
+}
+
+#[derive(Debug, PartialEq, Eq)]
+pub enum TauEdition {
+    PcLite,
+    PcCore,
+    IntelMac,
+    RpiArm64,
+}
+
+impl TauEdition {
+    pub fn id(&self) -> &'static str {
+        match self {
+            TauEdition::PcLite => "pc-lite",
+            TauEdition::PcCore => "pc-core",
+            TauEdition::IntelMac => "intel-mac",
+            TauEdition::RpiArm64 => "rpi-arm64",
+        }
+    }
+
+    pub fn display_name(&self) -> &'static str {
+        match self {
+            TauEdition::PcLite => "TAU OS Lite (2 GB RAM / ultra-light)",
+            TauEdition::PcCore => "TAU OS Core (4 GB+ Windows PC)",
+            TauEdition::IntelMac => "TAU OS Mac Edition (Intel MacBook 2012-2017)",
+            TauEdition::RpiArm64 => "TAU OS Pi (Raspberry Pi arm64)",
+        }
+    }
+}
+
+/// Pure hardware-to-edition recommender (fully unit-tested).
+pub fn recommend_edition(hw: &HardwareProfile) -> TauEdition {
+    if hw.arch == "aarch64" {
+        return TauEdition::RpiArm64;
+    }
+    if hw.is_apple_mac {
+        return TauEdition::IntelMac;
+    }
+    if hw.ram_mb > 0 && hw.ram_mb <= 2600 {
+        return TauEdition::PcLite;
+    }
+    TauEdition::PcCore
+}
+
+fn read_linux_ram_mb() -> u64 {
+    if let Ok(meminfo) = fs::read_to_string("/proc/meminfo") {
+        for line in meminfo.lines() {
+            if let Some(rest) = line.strip_prefix("MemTotal:") {
+                if let Some(kb_str) = rest.split_whitespace().next() {
+                    if let Ok(kb) = kb_str.parse::<u64>() {
+                        return kb / 1024;
+                    }
+                }
+            }
+        }
+    }
+    0
+}
+
+fn detect_is_apple_mac() -> bool {
+    if env::consts::OS == "macos" {
+        return true;
+    }
+    if let Ok(vendor) = fs::read_to_string("/sys/class/dmi/id/sys_vendor") {
+        return vendor.to_lowercase().contains("apple");
+    }
+    false
+}
+
+fn detect_profile() -> HardwareProfile {
+    HardwareProfile {
+        arch: env::consts::ARCH.to_string(),
+        ram_mb: read_linux_ram_mb(),
+        is_apple_mac: detect_is_apple_mac(),
+    }
+}
+
+fn cmd_detect() -> ExitCode {
+    let hw = detect_profile();
+    let ed = recommend_edition(&hw);
+    println!("TAU OS Hardware Detector");
+    println!("  Architecture : {}", hw.arch);
+    if hw.ram_mb > 0 {
+        println!("  Detected RAM : {} MB", hw.ram_mb);
+    } else {
+        println!("  Detected RAM : unknown (non-Linux host)");
+    }
+    println!("  Apple Mac    : {}", if hw.is_apple_mac { "yes" } else { "no" });
+    println!("  Recommended  : {} [{}]", ed.display_name(), ed.id());
+    ExitCode::SUCCESS
+}
+
+fn cmd_doctor() -> ExitCode {
+    let hw = detect_profile();
+    let ed = recommend_edition(&hw);
+    let zram_active = Path::new("/dev/zram0").exists();
+    let resolv = fs::read_to_string("/etc/resolv.conf").unwrap_or_default();
+    let quad9 = resolv.contains("9.9.9.9") || resolv.contains("149.112.112.112");
+    let waydroid_installed = Command::new("which")
+        .arg("waydroid")
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false);
+
+    println!("=== TAU OS Doctor ===");
+    println!("Slogan      : When you think your device is obsolete, we revive it.");
+    println!("Edition fit : {} [{}]", ed.display_name(), ed.id());
+    println!(
+        "Memory      : {}",
+        if hw.ram_mb > 0 {
+            format!("{} MB RAM", hw.ram_mb)
+        } else {
+            "N/A on this OS".to_string()
+        }
+    );
+    println!("zRAM active : {}", if zram_active { "YES" } else { "no" });
+    println!(
+        "Quad9 DNS   : {}",
+        if quad9 {
+            "YES (scam & malware blocking active)"
+        } else {
+            "not detected in /etc/resolv.conf"
+        }
+    );
+    println!(
+        "Android APK : {}",
+        if waydroid_installed {
+            "Waydroid installed (on-demand)"
+        } else {
+            "not installed (optional: tau-ctl android install)"
+        }
+    );
+    ExitCode::SUCCESS
+}
+
+fn run_xfconf(channel: &str, prop: &str, val_type: &str, val: &str) {
+    let _ = Command::new("xfconf-query")
+        .args(["-c", channel, "-p", prop, "-n", "-t", val_type, "-s", val])
+        .status();
+}
+
+fn cmd_simple_mode(arg: Option<&str>) -> ExitCode {
+    let flag_path = env::var("HOME")
+        .map(|h| format!("{}/.config/tau-os/simple-mode", h))
+        .unwrap_or_else(|_| "/tmp/tau-simple-mode".to_string());
+
+    match arg {
+        Some("on") => {
+            run_xfconf("xsettings", "/Gtk/FontName", "string", "Inter 13");
+            run_xfconf("xfce4-desktop", "/desktop-icons/icon-size", "uint", "64");
+            run_xfconf("xfce4-panel", "/panels/panel-1/size", "uint", "54");
+            run_xfconf("xfce4-panel", "/panels/panel-1/position-locked", "bool", "true");
+            if let Some(parent) = Path::new(&flag_path).parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            let _ = fs::write(&flag_path, "on\n");
+            println!("[TAU OS] Simple / Senior Mode enabled.");
+            ExitCode::SUCCESS
+        }
+        Some("off") => {
+            run_xfconf("xsettings", "/Gtk/FontName", "string", "Inter 10");
+            run_xfconf("xfce4-desktop", "/desktop-icons/icon-size", "uint", "44");
+            run_xfconf("xfce4-panel", "/panels/panel-1/size", "uint", "44");
+            run_xfconf("xfce4-panel", "/panels/panel-1/position-locked", "bool", "true");
+            let _ = fs::write(&flag_path, "off\n");
+            println!("[TAU OS] Standard Mode restored.");
+            ExitCode::SUCCESS
+        }
+        Some("status") => {
+            let state = fs::read_to_string(&flag_path)
+                .unwrap_or_else(|_| "off".to_string())
+                .trim()
+                .to_string();
+            println!("Simple / Senior Mode: {}", state);
+            ExitCode::SUCCESS
+        }
+        _ => {
+            eprintln!("Usage: tau-ctl simple-mode <on|off|status>");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn cmd_android(args: &[String]) -> ExitCode {
+    let sub = args.first().map(|s| s.as_str()).unwrap_or("");
+    let helper = "/usr/local/bin/tau-android-setup";
+    if !Path::new(helper).exists() {
+        eprintln!("Android helper '{}' is only available inside TAU OS.", helper);
+        return ExitCode::FAILURE;
+    }
+    let mut cmd = Command::new(helper);
+    cmd.arg(sub);
+    for a in args.iter().skip(1) {
+        cmd.arg(a);
+    }
+    match cmd.status() {
+        Ok(s) if s.success() => ExitCode::SUCCESS,
+        _ => ExitCode::FAILURE,
+    }
+}
+
+fn print_usage() {
+    println!("TAU OS Control Utility (tau-ctl 0.1.0 — Rust)");
+    println!("When you think your device is obsolete, we revive it.\n");
+    println!("Commands:");
+    println!("  tau-ctl detect                     Detect hardware and recommend TAU edition");
+    println!("  tau-ctl doctor                     Check RAM, zRAM, Quad9 DNS, and Android helper");
+    println!("  tau-ctl simple-mode <on|off|status> Toggle Simple / Senior Mode");
+    println!("  tau-ctl android <install|launch|install-apk|stop>  Optional Waydroid .apk helper");
+}
+
+fn main() -> ExitCode {
+    let args: Vec<String> = env::args().skip(1).collect();
+    match args.first().map(|s| s.as_str()) {
+        Some("detect") => cmd_detect(),
+        Some("doctor") => cmd_doctor(),
+        Some("simple-mode") => cmd_simple_mode(args.get(1).map(|s| s.as_str())),
+        Some("android") => cmd_android(&args[1..]),
+        Some("--help") | Some("-h") | None => {
+            print_usage();
+            ExitCode::SUCCESS
+        }
+        Some(other) => {
+            eprintln!("Unknown command: {}", other);
+            print_usage();
+            ExitCode::FAILURE
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn recommends_lite_for_2gb_pc() {
+        let hw = HardwareProfile {
+            arch: "x86_64".into(),
+            ram_mb: 2048,
+            is_apple_mac: false,
+        };
+        assert_eq!(recommend_edition(&hw), TauEdition::PcLite);
+    }
+
+    #[test]
+    fn recommends_core_for_4gb_pc() {
+        let hw = HardwareProfile {
+            arch: "x86_64".into(),
+            ram_mb: 4096,
+            is_apple_mac: false,
+        };
+        assert_eq!(recommend_edition(&hw), TauEdition::PcCore);
+    }
+
+    #[test]
+    fn recommends_mac_for_intel_macbook() {
+        let hw = HardwareProfile {
+            arch: "x86_64".into(),
+            ram_mb: 4096,
+            is_apple_mac: true,
+        };
+        assert_eq!(recommend_edition(&hw), TauEdition::IntelMac);
+    }
+
+    #[test]
+    fn recommends_pi_for_arm64() {
+        let hw = HardwareProfile {
+            arch: "aarch64".into(),
+            ram_mb: 4096,
+            is_apple_mac: false,
+        };
+        assert_eq!(recommend_edition(&hw), TauEdition::RpiArm64);
+    }
+}

@@ -200,3 +200,27 @@ fn main() {
         .run(tauri::generate_context!())
         .expect("error while running TAU OS Installer");
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn refuses_flash_without_explicit_erase_confirmation() {
+        let res = prepare_flash("pc-core".into(), "/dev/disk4".into(), false);
+        assert!(res.is_err());
+        assert!(res.unwrap_err().contains("explicitly confirm"));
+    }
+
+    #[test]
+    fn refuses_internal_system_disk_id() {
+        let res = prepare_flash("pc-core".into(), "/dev/disk0".into(), true);
+        assert!(res.is_err());
+    }
+
+    #[test]
+    fn detects_valid_target_id() {
+        let suggestion = detect_host();
+        assert!(["old-pc", "intel-mac", "rpi-arm64"].contains(&suggestion.recommended_target.as_str()));
+    }
+}

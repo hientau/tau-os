@@ -1,0 +1,9 @@
+[package]
+name = "tau-ctl"
+version = "0.1.0"
+edition = "2021"
+description = "TAU OS unified Rust system utility (detect, doctor, simple-mode, android)"
+license = "MIT"
+
+[dependencies]
+# Zero external dependencies for v0.1 so cross-compilation (x86_64 + arm64) is instant and tiny (~400 KB stripped).

@@ -20,5 +20,5 @@ jobs:
 
       - uses: dtolnay/rust-toolchain@stable
 
-      - name: Run TAU OS QA Suite (shellcheck, configs, i18n, secret scan, cargo check)
+      - name: Run TAU OS QA Suite (shellcheck, configs, i18n, secret scan, Rust cargo test)
         run: ./tests/qa.sh

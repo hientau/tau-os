@@ -144,6 +144,7 @@ fi
 echo "[6/7] Required repo hygiene files (FAQ, QA checklist, Forms, PR template, CHANGELOG)"
 missing_docs=0
 for req in \
+  "LICENSE" \
   "CHANGELOG.md" \
   "CONTRIBUTING.md" \
   "docs/FAQ.md" \
@@ -162,12 +163,17 @@ if [[ "${missing_docs}" -eq 0 ]]; then
   ok "All QA, FAQ, Issue Forms, PR template, and CHANGELOG files present"
 fi
 
-echo "[7/7] Rust / Tauri backend check (optional locally, required in CI)"
+echo "[7/7] Rust checks & unit tests (tau-ctl + tau-installer)"
 if command -v cargo >/dev/null 2>&1; then
-  if (cd installer/src-tauri && cargo check --quiet); then
-    ok "cargo check passed for tau-installer"
+  if (cd tools/tau-ctl && cargo test --quiet); then
+    ok "cargo test passed for tools/tau-ctl"
   else
-    fail "cargo check failed for tau-installer"
+    fail "cargo test failed for tools/tau-ctl"
+  fi
+  if (cd installer/src-tauri && cargo test --quiet); then
+    ok "cargo test passed for installer/src-tauri"
+  else
+    fail "cargo test failed for installer/src-tauri"
   fi
 else
   skip "cargo/rustc not installed locally (runs in GitHub Actions QA workflow)"
