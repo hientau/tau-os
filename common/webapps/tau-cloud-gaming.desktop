@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Cloud Gaming (Xbox / GeForce NOW)
+Comment=Play games in your browser
+Exec=chromium --app=https://www.xbox.com/play
+Icon=applications-games
+Terminal=false
+Type=Application
+Categories=Game;Network;

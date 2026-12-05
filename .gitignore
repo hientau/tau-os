@@ -1,0 +1,6 @@
+dist/
+.cache/
+*.iso
+*.img
+*.img.xz
+.DS_Store

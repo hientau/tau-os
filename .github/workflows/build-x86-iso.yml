@@ -1,0 +1,39 @@
+name: Build TAU OS x86_64 ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Build profile (public or personal)"
+        required: true
+        default: "public"
+        type: choice
+        options:
+          - public
+          - personal
+
+jobs:
+  build-iso:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Free disk space on runner
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android || true
+          df -h
+
+      - name: Build TAU OS ISO inside Debian Bookworm container
+        run: |
+          chmod +x build/build-x86-iso.sh
+          ./build/build-x86-iso.sh --profile "${{ inputs.profile }}" --out ./dist
+
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tau-os-0.1-${{ inputs.profile }}-amd64-iso
+          path: |
+            dist/tau-os-*.iso
+            dist/tau-os-*.sha256
+          retention-days: 14

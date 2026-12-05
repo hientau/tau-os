@@ -1,0 +1,27 @@
+# TAU OS x86_64 hardware, installer, and Intel MacBook packages
+
+# Live graphical installer
+calamares
+calamares-settings-debian
+
+# Broad laptop + 2012-2017 Intel MacBook firmware & Wi-Fi
+firmware-linux
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-misc-nonfree
+
+# Hardware video decode (Pentium Gold Intel UHD / Intel MacBook)
+intel-media-va-driver
+i965-va-driver
+mesa-va-drivers
+mesa-vulkan-drivers
+
+# Laptop power & Intel MacBook fan control
+tlp
+mbpfan
+thermald
+intel-microcode
+amd64-microcode

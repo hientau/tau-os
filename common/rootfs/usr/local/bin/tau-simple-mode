@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# Toggle TAU Simple / Senior Mode in XFCE (larger readable text + locked taskbar)
+set -euo pipefail
+
+MODE="${1:-status}"
+
+if ! command -v xfconf-query >/dev/null 2>&1; then
+  echo "xfconf-query not found (run inside an XFCE desktop session)." >&2
+  exit 1
+fi
+
+case "$MODE" in
+  on)
+    xfconf-query -c xsettings -p /Gtk/FontName -n -t string -s "Inter 13"
+    xfconf-query -c xsettings -p /Xft/DPI -n -t int -s 116
+    xfconf-query -c xfce4-panel -p /panels/panel-1/size -n -t int -s 44
+    xfconf-query -c xfce4-panel -p /panels/panel-1/position-locked -n -t bool -s true
+    xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -n -t uint -s 64
+    echo "TAU Simple Mode: ON (larger text, 44px locked taskbar, 64px icons)"
+    ;;
+  off)
+    xfconf-query -c xsettings -p /Gtk/FontName -n -t string -s "Inter 10"
+    xfconf-query -c xsettings -p /Xft/DPI -n -t int -s 96
+    xfconf-query -c xfce4-panel -p /panels/panel-1/size -n -t int -s 34
+    xfconf-query -c xfce4-panel -p /panels/panel-1/position-locked -n -t bool -s false
+    xfconf-query -c xfce4-desktop -p /desktop-icons/icon-size -n -t uint -s 48
+    echo "TAU Simple Mode: OFF (standard desktop)"
+    ;;
+  status)
+    dpi="$(xfconf-query -c xsettings -p /Xft/DPI 2>/dev/null || echo 96)"
+    echo "Current Xft/DPI: ${dpi} (use: tau-simple-mode on | off)"
+    ;;
+  *)
+    echo "Usage: tau-simple-mode [on|off|status]" >&2
+    exit 2
+    ;;
+esac

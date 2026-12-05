@@ -1,0 +1,56 @@
+# TAU OS shared core packages (Debian 12/13, x86_64 & arm64)
+
+# Lightweight desktop & login
+xfce4
+xfce4-whiskermenu-plugin
+xfce4-power-manager
+xfce4-screenshooter
+xfce4-terminal
+lightdm
+lightdm-gtk-greeter
+network-manager-gnome
+blueman
+pavucontrol
+pipewire-audio
+arc-theme
+papirus-icon-theme
+fonts-inter
+fonts-noto-core
+fonts-noto-color-emoji
+
+# 4 GB RAM & zero-maintenance performance
+systemd-zram-generator
+unattended-upgrades
+apt-listchanges
+systemd-resolved
+
+# Mainstream browser & everyday apps
+chromium
+libreoffice-writer
+libreoffice-calc
+vlc
+evince
+mousepad
+ristretto
+thunar-archive-plugin
+file-roller
+
+# Sandboxed App Store (Flatpak)
+flatpak
+gnome-software-plugin-flatpak
+
+# Multilingual (EN / FR_CA / VI)
+locales
+fcitx5
+fcitx5-unikey
+fcitx5-config-qt
+
+# Utilities, disk manager & printing
+gnome-disk-utility
+gparted
+cups
+system-config-printer
+curl
+ca-certificates
+gnupg
+htop

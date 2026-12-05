@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Hien Labs Guides
+Comment=Free IT & AI guides on Hien Labs
+Exec=chromium --app=https://blog.hienlabs.com/
+Icon=applications-internet
+Terminal=false
+Type=Application
+Categories=Network;Education;
