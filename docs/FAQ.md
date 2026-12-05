@@ -29,8 +29,9 @@ The **TAU Installer** app (`.exe` / `.dmg` / `.AppImage`) matches your device au
 - **2018–2020 T2 Intel MacBooks:** Require the `t2linux` patched kernel for internal keyboard/trackpad/SSD — planned as a separate variant after v1.
 - **Locked devices** (iPhones, iPads, locked Android tablets, unmodded consoles) have locked bootloaders and cannot install custom OS images.
 
-## 6. How does Simple / Senior Mode work?
-Run `tau-simple-mode on` (or check the box in TAU Installer). It enlarges fonts/icons, hides technical tools like Terminal from the dock, locks the taskbar so nothing gets accidentally dragged away, and keeps Quad9 scam-blocking DNS + uBlock Origin Lite active.
+## 6. How do desktop skins and Simple / Senior Mode work?
+- **3 built-in skins (`tau-ctl theme <classic|win311|modern>`):** Switch anytime between **TAU Classic II** *(warm platinum System 7 retro look, 0% GPU blur)*, **TAU Win 3.11** *(classic navy titlebars + 3D beveled silver + teal desktop)*, and **TAU Modern Color** *(rich dark-teal & vibrant color desktop with floating dock)*.
+- **Simple / Senior Mode:** Run `tau-ctl simple-mode on` (or check the box in TAU Installer). It enlarges fonts/icons, hides technical tools like Terminal from the dock, locks the taskbar so nothing gets accidentally dragged away, and keeps Quad9 scam-blocking DNS + uBlock Origin Lite active.
 
 ## 7. How do I switch between English, French (Quebec), and Vietnamese?
 All three locales (`en_CA`, `fr_CA`, `vi_VN` + Unikey Vietnamese typing via `fcitx5`) are pre-installed. Click the language indicator at the bottom-right of the taskbar or switch during setup.

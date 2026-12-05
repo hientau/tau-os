@@ -60,10 +60,18 @@ for xf in glob.glob("common/rootfs/etc/skel/.config/xfce4/xfconf/xfce-perchannel
     except Exception as e:
         errors.append(f"XML {xf}: {e}")
 
-try:
-    ET.parse("common/rootfs/usr/share/backgrounds/tau-os/tau-wave.svg")
-except Exception as e:
-    errors.append(f"SVG tau-wave.svg: {e}")
+for sf in glob.glob("common/rootfs/usr/share/backgrounds/tau-os/*.svg"):
+    try:
+        ET.parse(sf)
+    except Exception as e:
+        errors.append(f"SVG {sf}: {e}")
+
+for css in (
+    "common/rootfs/usr/share/themes/TAU-Classic-II/gtk-3.0/gtk.css",
+    "common/rootfs/usr/share/themes/TAU-Win311/gtk-3.0/gtk.css",
+):
+    if not pathlib.Path(css).is_file():
+        errors.append(f"Missing theme CSS: {css}")
 
 for df in glob.glob("common/webapps/*.desktop") + glob.glob("common/rootfs/etc/skel/.config/autostart/*.desktop") + glob.glob("targets/**/autostart/*.desktop", recursive=True):
     txt = pathlib.Path(df).read_text(encoding="utf-8")

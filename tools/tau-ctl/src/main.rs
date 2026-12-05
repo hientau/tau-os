@@ -260,6 +260,116 @@ fn cmd_install(arg: Option<&str>) -> ExitCode {
     }
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum TauTheme {
+    Classic,
+    Win311,
+    Modern,
+}
+
+impl TauTheme {
+    pub fn parse(s: &str) -> Option<Self> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "classic" | "classic-ii" | "mac-classic" => Some(TauTheme::Classic),
+            "win311" | "win-311" | "3.11" | "windows311" => Some(TauTheme::Win311),
+            "modern" | "dark" | "modern-dark" => Some(TauTheme::Modern),
+            _ => None,
+        }
+    }
+
+    pub fn id(&self) -> &'static str {
+        match self {
+            TauTheme::Classic => "classic",
+            TauTheme::Win311 => "win311",
+            TauTheme::Modern => "modern",
+        }
+    }
+
+    pub fn gtk_theme(&self) -> &'static str {
+        match self {
+            TauTheme::Classic => "TAU-Classic-II",
+            TauTheme::Win311 => "TAU-Win311",
+            TauTheme::Modern => "Arc-Dark",
+        }
+    }
+
+    pub fn icon_theme(&self) -> &'static str {
+        match self {
+            TauTheme::Classic | TauTheme::Win311 => "Papirus-Light",
+            TauTheme::Modern => "Papirus-Dark",
+        }
+    }
+
+    pub fn wallpaper(&self) -> &'static str {
+        match self {
+            TauTheme::Classic => "/usr/share/backgrounds/tau-os/tau-classic-dither.svg",
+            TauTheme::Win311 => "/usr/share/backgrounds/tau-os/tau-win311-teal.svg",
+            TauTheme::Modern => "/usr/share/backgrounds/tau-os/tau-wave.svg",
+        }
+    }
+
+    pub fn panel_position(&self) -> &'static str {
+        match self {
+            TauTheme::Classic => "p=6;x=0;y=0", // Top menu bar (System 7 style)
+            TauTheme::Win311 | TauTheme::Modern => "p=8;x=0;y=0", // Bottom bar
+        }
+    }
+
+    pub fn dark_panel(&self) -> &'static str {
+        match self {
+            TauTheme::Modern => "true",
+            TauTheme::Classic | TauTheme::Win311 => "false",
+        }
+    }
+}
+
+fn cmd_theme(arg: Option<&str>) -> ExitCode {
+    let flag_path = env::var("HOME")
+        .map(|h| format!("{}/.config/tau-os/theme", h))
+        .unwrap_or_else(|_| "/tmp/tau-theme".to_string());
+
+    if arg == Some("status") {
+        let cur = fs::read_to_string(&flag_path)
+            .unwrap_or_else(|_| "classic".to_string())
+            .trim()
+            .to_string();
+        println!("Current TAU OS skin: {}", cur);
+        return ExitCode::SUCCESS;
+    }
+
+    let Some(raw) = arg else {
+        eprintln!("Usage: tau-ctl theme <classic|win311|modern|status>");
+        return ExitCode::FAILURE;
+    };
+    let Some(theme) = TauTheme::parse(raw) else {
+        eprintln!("Unknown skin '{}'. Choose: classic, win311, or modern.", raw);
+        return ExitCode::FAILURE;
+    };
+
+    run_xfconf("xsettings", "/Net/ThemeName", "string", theme.gtk_theme());
+    run_xfconf("xsettings", "/Net/IconThemeName", "string", theme.icon_theme());
+    run_xfconf("xfce4-panel", "/panels/dark-mode", "bool", theme.dark_panel());
+    run_xfconf("xfce4-panel", "/panels/panel-1/position", "string", theme.panel_position());
+    run_xfconf(
+        "xfce4-desktop",
+        "/backdrop/screen0/monitor0/workspace0/last-image",
+        "string",
+        theme.wallpaper(),
+    );
+
+    if let Some(parent) = Path::new(&flag_path).parent() {
+        let _ = fs::create_dir_all(parent);
+    }
+    let _ = fs::write(&flag_path, format!("{}\n", theme.id()));
+    println!(
+        "[TAU OS] Skin switched to '{}' (GTK: {}, Wallpaper: {}).",
+        theme.id(),
+        theme.gtk_theme(),
+        theme.wallpaper()
+    );
+    ExitCode::SUCCESS
+}
+
 fn print_usage() {
     println!("TAU OS Control Utility (tau-ctl 0.1.0 — Rust)");
     println!("When you think your device is obsolete, we revive it.\n");
@@ -267,6 +377,7 @@ fn print_usage() {
     println!("  tau-ctl detect                     Detect hardware and recommend TAU edition");
     println!("  tau-ctl doctor                     Check RAM, zRAM, Quad9 DNS, and Android helper");
     println!("  tau-ctl install <easy|pro>         Launch Easy (guided) or Pro (manual partition) installer");
+    println!("  tau-ctl theme <classic|win311|modern|status>  Switch desktop skin");
     println!("  tau-ctl simple-mode <on|off|status> Toggle Simple / Senior Mode");
     println!("  tau-ctl android <install|launch|install-apk|stop>  Optional Waydroid .apk helper");
 }
@@ -277,6 +388,7 @@ fn main() -> ExitCode {
         Some("detect") => cmd_detect(),
         Some("doctor") => cmd_doctor(),
         Some("install") => cmd_install(args.get(1).map(|s| s.as_str())),
+        Some("theme") => cmd_theme(args.get(1).map(|s| s.as_str())),
         Some("simple-mode") => cmd_simple_mode(args.get(1).map(|s| s.as_str())),
         Some("android") => cmd_android(&args[1..]),
         Some("--help") | Some("-h") | None => {
@@ -342,5 +454,21 @@ mod tests {
         assert_eq!(InstallMode::parse("invalid"), None);
         assert!(InstallMode::Easy.profile_path().ends_with("partition-easy.conf"));
         assert!(InstallMode::Pro.profile_path().ends_with("partition-pro.conf"));
+    }
+
+    #[test]
+    fn resolves_three_desktop_skins() {
+        let c = TauTheme::parse("classic").unwrap();
+        assert_eq!(c.gtk_theme(), "TAU-Classic-II");
+        assert!(c.wallpaper().ends_with("tau-classic-dither.svg"));
+
+        let w = TauTheme::parse("win311").unwrap();
+        assert_eq!(w.gtk_theme(), "TAU-Win311");
+        assert!(w.wallpaper().ends_with("tau-win311-teal.svg"));
+
+        let m = TauTheme::parse("modern").unwrap();
+        assert_eq!(m.gtk_theme(), "Arc-Dark");
+        assert_eq!(m.dark_panel(), "true");
+        assert_eq!(TauTheme::parse("unknown"), None);
     }
 }

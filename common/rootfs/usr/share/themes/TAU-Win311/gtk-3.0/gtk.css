@@ -1,0 +1,56 @@
+/* TAU Win 3.11 — 24-bit Modernized Color Edition (crisp 3D bevels + rich cobalt-indigo titlebar) */
+@define-color theme_bg_color #d8dde4;
+@define-color theme_fg_color #0f172a;
+@define-color theme_base_color #ffffff;
+@define-color theme_text_color #0f172a;
+@define-color theme_selected_bg_color #1d4ed8;
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders #1e293b;
+
+* {
+  border-radius: 2px;
+}
+
+window, dialog, .background {
+  background-color: #d8dde4;
+  color: #0f172a;
+}
+
+headerbar, .titlebar {
+  background-image: linear-gradient(90deg, #1e3a8a, #2563eb, #0284c7);
+  color: #ffffff;
+  border-bottom: 1.5px solid #0f172a;
+  font-weight: 700;
+  box-shadow: none;
+}
+
+button {
+  background-color: #e2e8f0;
+  color: #0f172a;
+  border-top: 2px solid #ffffff;
+  border-left: 2px solid #ffffff;
+  border-right: 2px solid #64748b;
+  border-bottom: 2px solid #64748b;
+  padding: 5px 13px;
+}
+
+button.suggested-action {
+  background-image: linear-gradient(135deg, #2563eb, #0ea5e9);
+  color: #ffffff;
+  border-top: 2px solid #93c5fd;
+  border-left: 2px solid #93c5fd;
+  border-right: 2px solid #1e3a8a;
+  border-bottom: 2px solid #1e3a8a;
+}
+
+entry, textview, treeview {
+  background-color: #ffffff;
+  color: #0f172a;
+  border: 1.5px solid #475569;
+}
+
+menubar, .xfce4-panel {
+  background-color: #dde3ea;
+  color: #0f172a;
+  border-bottom: 1.5px solid #475569;
+}

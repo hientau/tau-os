@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="w311" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f766e"/>
+      <stop offset="55%" stop-color="#0d9488"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <radialGradient id="hl" cx="25%" cy="20%" r="55%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#5eead4" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#w311)"/>
+  <rect width="1920" height="1080" fill="url(#hl)"/>
+  <g opacity="0.10" transform="translate(960 540)" text-anchor="middle" font-family="Inter, DejaVu Sans, sans-serif">
+    <text y="0" font-size="136" font-weight="800" fill="#ffffff">τ</text>
+    <text y="48" font-size="22" font-weight="700" fill="#e0f2fe" letter-spacing="7">TAU OS 3.11</text>
+  </g>
+</svg>

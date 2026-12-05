@@ -6,6 +6,7 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ## [Unreleased]
 
 ### Added
+- **3 Switchable Desktop Skins (`tau-ctl theme <classic|win311|modern>`):** Added **TAU Classic II** (`TAU-Classic-II` GTK3 theme + `tau-classic-dither.svg`), **TAU Win 3.11** (`TAU-Win311` GTK3 theme + `tau-win311-teal.svg`), and **TAU Modern Color** (`Arc-Dark` + `tau-wave.svg`) with Rust unit tests and QA validation.
 - **Live USB Boot Choice (`TRY` vs `INSTALL` → `Easy` / `Pro`):** Added `tau-live-launcher` (only triggers on Live USB `/run/live/medium`), `tau-install-launch`, `tau-ctl install <easy|pro>`, and dedicated Calamares profiles (`partition-easy.conf` guided GPT+EFI+ext4 vs `partition-pro.conf` unassisted manual drive/partition/GPT-MBR/filesystem/LUKS control).
 - **Rust-First Native Tooling (`tools/tau-ctl/`):** Zero-dependency Rust CLI (`detect`, `doctor`, `install`, `simple-mode`, `android`) with unit tests, plus unit tests in `installer/src-tauri` for removable-drive safety enforcement.
 - **Open-Source License:** Added MIT `LICENSE` for TAU OS tools, scripts, and installer (noting upstream licenses for Debian/Linux packages).

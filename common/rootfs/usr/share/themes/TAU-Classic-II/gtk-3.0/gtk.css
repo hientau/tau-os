@@ -1,0 +1,51 @@
+/* TAU Classic II (Warm Platinum — System 7 inspired, 0% GPU blur) */
+@define-color theme_bg_color #f5f3ee;
+@define-color theme_fg_color #111111;
+@define-color theme_base_color #ffffff;
+@define-color theme_text_color #111111;
+@define-color theme_selected_bg_color #111111;
+@define-color theme_selected_fg_color #f8f6f1;
+@define-color borders #111111;
+
+* {
+  -GtkWidget-focus-line-width: 1;
+  border-radius: 2px;
+}
+
+window, dialog, .background {
+  background-color: @theme_bg_color;
+  color: @theme_fg_color;
+}
+
+headerbar, .titlebar {
+  background-color: #f8f6f1;
+  border-bottom: 2px solid #111111;
+  color: #111111;
+  box-shadow: none;
+}
+
+button {
+  background-color: #ffffff;
+  color: #111111;
+  border: 1.5px solid #111111;
+  border-radius: 5px;
+  padding: 5px 12px;
+  box-shadow: 2px 2px 0 #111111;
+}
+
+button:hover, button.suggested-action {
+  background-color: #111111;
+  color: #f8f6f1;
+}
+
+entry, textview, treeview {
+  background-color: #ffffff;
+  color: #111111;
+  border: 1.5px solid #111111;
+}
+
+menubar, .xfce4-panel {
+  background-color: #f5f3ee;
+  color: #111111;
+  border-bottom: 2px solid #111111;
+}
