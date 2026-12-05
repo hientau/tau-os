@@ -65,7 +65,7 @@ try:
 except Exception as e:
     errors.append(f"SVG tau-wave.svg: {e}")
 
-for df in glob.glob("common/webapps/*.desktop") + glob.glob("common/rootfs/etc/skel/.config/autostart/*.desktop"):
+for df in glob.glob("common/webapps/*.desktop") + glob.glob("common/rootfs/etc/skel/.config/autostart/*.desktop") + glob.glob("targets/**/autostart/*.desktop", recursive=True):
     txt = pathlib.Path(df).read_text(encoding="utf-8")
     for req in ("[Desktop Entry]", "Name=", "Exec="):
         if req not in txt:
@@ -73,8 +73,16 @@ for df in glob.glob("common/webapps/*.desktop") + glob.glob("common/rootfs/etc/s
 
 try:
     import yaml
-    for yf in glob.glob(".github/**/*.yml", recursive=True) + glob.glob("targets/**/branding.desc", recursive=True):
-        yaml.safe_load(open(yf, encoding="utf-8"))
+    for yf in (
+        glob.glob(".github/**/*.yml", recursive=True)
+        + glob.glob("targets/**/branding.desc", recursive=True)
+        + glob.glob("targets/**/partition-*.conf", recursive=True)
+    ):
+        data = yaml.safe_load(open(yf, encoding="utf-8"))
+        if yf.endswith("partition-easy.conf"):
+            assert data.get("allowManualPartitioning") is False, "easy must disable manual partitioning"
+        if yf.endswith("partition-pro.conf"):
+            assert data.get("allowManualPartitioning") is True, "pro must enable manual partitioning"
 except ImportError:
     print("  [INFO] PyYAML not installed; skipped YAML parse check")
 except Exception as e:

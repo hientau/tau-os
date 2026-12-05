@@ -17,6 +17,8 @@ No release tag or public download link ships until the relevant checks below are
 ## Gate 3 — VM Smoke Test (Before Touching Real Hardware)
 - [ ] **TAU Core (`x86_64`):** Boots in QEMU VM with **4 GB RAM**, idle RAM <= 500 MB, `zRAM` active (`zramctl`), Quad9 DNS active, Chromium opens with uBlock Origin Lite.
 - [ ] **TAU Lite (`x86_64`):** Boots in QEMU VM with **2 GB RAM**, idle RAM <= 320 MB.
+- [ ] **Live USB TRY / INSTALL Choice:** Booting Live USB shows 2-button **TRY** vs **INSTALL** prompt (`tau-live-launcher`), and does NOT show after installation.
+- [ ] **Easy vs Pro Install:** **Easy** uses guided auto-partition (`partition-easy.conf`, GPT + 512 MiB EFI + ext4, no manual partitioning); **Pro** opens unassisted manual drive/partition/filesystem/LUKS controls (`partition-pro.conf`).
 - [ ] **Calamares Installer:** Completes clean install to virtual disk and reboots into installed system without error.
 - [ ] **First-Boot UX:** `tau-welcome` opens once on first login and does NOT reopen on second login.
 - [ ] **Simple / Senior Mode:** `tau-simple-mode on` enlarges UI and locks panel; `tau-simple-mode off` restores defaults cleanly.

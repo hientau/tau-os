@@ -4,8 +4,9 @@
 > *When you think your device is obsolete, we revive it.*
 
 ## 1. Will trying TAU OS erase my Windows or Mac files?
-**No — not if you just try it from the USB stick.**
-Booting from the TAU OS USB runs a full live desktop straight from the USB drive without touching your internal hard drive. Your old drive is only changed if you explicitly launch the installer and confirm wiping or dual-booting.
+**No.** When you boot from the TAU OS USB, the first screen gives you two clear choices:
+- **TRY TAU OS:** Opens the full live desktop straight from USB without touching your internal drive.
+- **INSTALL TAU OS:** Lets you choose **Easy Install** *(guided automatic GPT + 512 MB EFI + `ext4` root)* or **Pro Install** *(unassisted manual control: pick exact drive, GPT/MBR table, custom partitions, `ext4`/`btrfs`/`xfs`, and optional LUKS encryption)*.
 
 ## 2. Which TAU OS edition should I pick?
 The **TAU Installer** app (`.exe` / `.dmg` / `.AppImage`) matches your device automatically, or you can choose:

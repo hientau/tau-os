@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Launch Calamares in either 'easy' (guided) or 'pro' (manual drive & partition scheme) mode.
+set -euo pipefail
+
+mode="${1:-}"
+CONF_DIR="/etc/calamares/modules"
+TARGET="${CONF_DIR}/partition.conf"
+
+case "${mode}" in
+  easy)
+    SRC="${CONF_DIR}/partition-easy.conf"
+    ;;
+  pro)
+    SRC="${CONF_DIR}/partition-pro.conf"
+    ;;
+  *)
+    echo "Usage: tau-install-launch <easy|pro>" >&2
+    exit 1
+    ;;
+esac
+
+if [[ ! -f "${SRC}" ]]; then
+  echo "Missing Calamares profile: ${SRC}" >&2
+  exit 1
+fi
+
+if [[ "${EUID}" -eq 0 ]]; then
+  cp "${SRC}" "${TARGET}"
+  exec calamares
+else
+  exec pkexec /bin/bash -c "cp '${SRC}' '${TARGET}' && exec calamares"
+fi

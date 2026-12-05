@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TAU OS Live USB — Try or Install</title>
+<style>
+  :root {
+    --bg: #0b131b; --card: #121e2a; --border: #233648;
+    --text: #eef4f8; --muted: #93a8bc; --accent: #2dd4bf; --accent2: #38bdf8;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    background: radial-gradient(circle at 20% 0%, #102a36, var(--bg) 60%);
+    color: var(--text); padding: 28px;
+  }
+  .top { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .logo {
+    width: 48px; height: 48px; border-radius: 14px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: #062126; font-weight: 800; font-size: 26px; display: grid; place-items: center;
+  }
+  h1 { margin: 0; font-size: 22px; }
+  .slogan { margin: 4px 0 0; color: var(--accent); font-size: 13.5px; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-top: 20px; }
+  .choice {
+    background: var(--card); border: 1.5px solid var(--border); border-radius: 16px;
+    padding: 20px; cursor: pointer; text-align: left; color: var(--text);
+  }
+  .choice:hover { border-color: var(--accent); }
+  .choice h2 { margin: 0 0 8px; font-size: 18px; }
+  .choice p { margin: 0; font-size: 13px; color: var(--muted); line-height: 1.5; }
+  .cmd { margin-top: 12px; font-family: monospace; font-size: 12px; color: var(--accent); }
+  .hidden { display: none; }
+  .back {
+    margin-top: 16px; background: #162432; color: var(--text); border: 1px solid var(--border);
+    padding: 8px 14px; border-radius: 10px; cursor: pointer; font-weight: 600;
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <div class="logo">τ</div>
+    <div>
+      <h1>TAU OS — Turn Anything Usable</h1>
+      <p class="slogan">When you think your device is obsolete, we revive it.</p>
+    </div>
+  </div>
+
+  <div id="screen-main">
+    <p style="color:var(--muted);margin:0;">You booted from the TAU OS Live USB. Pick how you want to continue:</p>
+    <div class="grid">
+      <button class="choice" onclick="window.close()">
+        <h2>TRY TAU OS</h2>
+        <p>Use the full desktop right from the USB stick. Nothing on your internal drive is touched. You can still install later from the desktop.</p>
+        <div class="cmd">Zero disk changes</div>
+      </button>
+      <button class="choice" onclick="document.getElementById('screen-main').classList.add('hidden');document.getElementById('screen-install').classList.remove('hidden');">
+        <h2>INSTALL TAU OS</h2>
+        <p>Revive this machine permanently. Choose between guided <strong>Easy Install</strong> or unassisted <strong>Pro Install</strong> (pick drive &amp; partition scheme).</p>
+        <div class="cmd">Choose Easy or Pro →</div>
+      </button>
+    </div>
+  </div>
+
+  <div id="screen-install" class="hidden">
+    <p style="color:var(--muted);margin:0;">Choose your installation method:</p>
+    <div class="grid">
+      <div class="choice">
+        <h2>Easy Install (Recommended)</h2>
+        <p>Guided setup: pick <strong>Erase &amp; Revive</strong> or <strong>Alongside existing OS</strong>. Automatically creates GPT + 512 MB EFI + ext4 root (zRAM swap).</p>
+        <div class="cmd">tau-install-launch easy</div>
+      </div>
+      <div class="choice">
+        <h2>Pro Install (Manual / Unassisted)</h2>
+        <p>Full control: choose exact target drive, GPT or MBR table, custom partitions (<code>/boot/efi</code>, <code>/</code>, <code>/home</code>, swap), <code>ext4</code>/<code>btrfs</code>/<code>xfs</code>, and optional LUKS encryption.</p>
+        <div class="cmd">tau-install-launch pro</div>
+      </div>
+    </div>
+    <button class="back" onclick="document.getElementById('screen-install').classList.add('hidden');document.getElementById('screen-main').classList.remove('hidden');">← Back to Try / Install</button>
+  </div>
+</body>
+</html>

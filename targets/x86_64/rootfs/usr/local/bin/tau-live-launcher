@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# Runs automatically ONLY when booted from the TAU OS Live USB (/run/live/medium).
+# Presents the 2-button TRY vs INSTALL (Easy / Pro) choice via zenity/yad or Chromium app UI.
+set -euo pipefail
+
+if [[ "${1:-}" != "--force" && ! -d /run/live/medium ]]; then
+  # Installed system — do not show Live USB TRY/INSTALL prompt.
+  exit 0
+fi
+
+# Native dialog path (fast, zero-RAM overhead) with graceful HTML fallback
+if command -v zenity >/dev/null 2>&1; then
+  choice="$(zenity --list \
+    --title="TAU OS — Turn Anything Usable" \
+    --text="When you think your device is obsolete, we revive it.\n\nChoose how to start:" \
+    --width=540 --height=300 \
+    --hide-header \
+    --column="ID" --column="Action" --hide-column=1 \
+    "try" "TRY TAU OS — Test safely from USB (changes nothing on your computer)" \
+    "install-easy" "INSTALL (Easy) — Guided revive with automatic partitioning" \
+    "install-pro" "INSTALL (Pro) — Manual drive, GPT/MBR, partitions, ext4/btrfs/xfs, LUKS" \
+    2>/dev/null || echo "try")"
+
+  case "${choice}" in
+    install-easy) exec /usr/local/bin/tau-install-launch easy ;;
+    install-pro)  exec /usr/local/bin/tau-install-launch pro ;;
+    *)            exit 0 ;;
+  esac
+fi
+
+LIVE_HTML="/usr/share/tau-os/live-boot-choice.html"
+if command -v chromium >/dev/null 2>&1 && [[ -f "${LIVE_HTML}" ]]; then
+  exec chromium --app="file://${LIVE_HTML}" --window-size=840,560
+fi

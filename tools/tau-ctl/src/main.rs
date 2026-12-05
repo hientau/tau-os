@@ -209,12 +209,64 @@ fn cmd_android(args: &[String]) -> ExitCode {
     }
 }
 
+#[derive(Debug, PartialEq, Eq)]
+pub enum InstallMode {
+    Easy,
+    Pro,
+}
+
+impl InstallMode {
+    pub fn parse(s: &str) -> Option<Self> {
+        match s.trim().to_ascii_lowercase().as_str() {
+            "easy" => Some(InstallMode::Easy),
+            "pro" => Some(InstallMode::Pro),
+            _ => None,
+        }
+    }
+
+    pub fn profile_path(&self) -> &'static str {
+        match self {
+            InstallMode::Easy => "/etc/calamares/modules/partition-easy.conf",
+            InstallMode::Pro => "/etc/calamares/modules/partition-pro.conf",
+        }
+    }
+}
+
+fn cmd_install(arg: Option<&str>) -> ExitCode {
+    let Some(raw) = arg else {
+        eprintln!("Usage: tau-ctl install <easy|pro>");
+        return ExitCode::FAILURE;
+    };
+    let Some(mode) = InstallMode::parse(raw) else {
+        eprintln!("Invalid install mode '{}'. Use 'easy' or 'pro'.", raw);
+        return ExitCode::FAILURE;
+    };
+    let launcher = "/usr/local/bin/tau-install-launch";
+    if !Path::new(launcher).exists() {
+        eprintln!(
+            "Installer launcher '{}' is only available when booted from TAU OS Live USB (profile: {}).",
+            launcher,
+            mode.profile_path()
+        );
+        return ExitCode::FAILURE;
+    }
+    let arg_str = match mode {
+        InstallMode::Easy => "easy",
+        InstallMode::Pro => "pro",
+    };
+    match Command::new(launcher).arg(arg_str).status() {
+        Ok(s) if s.success() => ExitCode::SUCCESS,
+        _ => ExitCode::FAILURE,
+    }
+}
+
 fn print_usage() {
     println!("TAU OS Control Utility (tau-ctl 0.1.0 — Rust)");
     println!("When you think your device is obsolete, we revive it.\n");
     println!("Commands:");
     println!("  tau-ctl detect                     Detect hardware and recommend TAU edition");
     println!("  tau-ctl doctor                     Check RAM, zRAM, Quad9 DNS, and Android helper");
+    println!("  tau-ctl install <easy|pro>         Launch Easy (guided) or Pro (manual partition) installer");
     println!("  tau-ctl simple-mode <on|off|status> Toggle Simple / Senior Mode");
     println!("  tau-ctl android <install|launch|install-apk|stop>  Optional Waydroid .apk helper");
 }
@@ -224,6 +276,7 @@ fn main() -> ExitCode {
     match args.first().map(|s| s.as_str()) {
         Some("detect") => cmd_detect(),
         Some("doctor") => cmd_doctor(),
+        Some("install") => cmd_install(args.get(1).map(|s| s.as_str())),
         Some("simple-mode") => cmd_simple_mode(args.get(1).map(|s| s.as_str())),
         Some("android") => cmd_android(&args[1..]),
         Some("--help") | Some("-h") | None => {
@@ -280,5 +333,14 @@ mod tests {
             is_apple_mac: false,
         };
         assert_eq!(recommend_edition(&hw), TauEdition::RpiArm64);
+    }
+
+    #[test]
+    fn resolves_easy_and_pro_install_modes() {
+        assert_eq!(InstallMode::parse("easy"), Some(InstallMode::Easy));
+        assert_eq!(InstallMode::parse("PRO"), Some(InstallMode::Pro));
+        assert_eq!(InstallMode::parse("invalid"), None);
+        assert!(InstallMode::Easy.profile_path().ends_with("partition-easy.conf"));
+        assert!(InstallMode::Pro.profile_path().ends_with("partition-pro.conf"));
     }
 }

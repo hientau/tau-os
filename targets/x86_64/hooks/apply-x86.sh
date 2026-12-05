@@ -14,4 +14,7 @@ ConditionPathExists=/sys/devices/platform/applesmc.768
 EOF
 systemctl enable mbpfan.service 2>/dev/null || true
 
+echo "[TAU OS x86_64] Ensuring executable bit on Live USB TRY/INSTALL launchers..."
+chmod +x /usr/local/bin/tau-live-launcher /usr/local/bin/tau-install-launch 2>/dev/null || true
+
 echo "[TAU OS x86_64] Done."

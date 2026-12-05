@@ -1,0 +1,7 @@
+[Desktop Entry]
+Type=Application
+Name=TAU OS Live Boot Choice (Try or Install)
+Comment=Choose Try TAU OS or Install (Easy / Pro) when booting from USB
+Exec=/usr/local/bin/tau-live-launcher
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
