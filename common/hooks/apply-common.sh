@@ -24,6 +24,7 @@ echo "[TAU OS] Writing /etc/os-release branding note..."
 cat >/etc/tau-os-release <<'EOF'
 NAME="TAU OS"
 TAGLINE="Turn Anything Usable"
+SLOGAN="When you think your device is obsolete, we revive it."
 VERSION="0.1"
 BASE="Debian 12 (Bookworm)"
 EOF

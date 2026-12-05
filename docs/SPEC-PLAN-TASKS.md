@@ -1,7 +1,7 @@
 # TAU OS v1 — Spec, Plan & Tasks
 
 ## 1. Spec (What & Why)
-Build **TAU OS** (*Turn Anything Usable*), a free, lightweight, mainstream web-first OS that revives older 4 GB laptops (Pentium Gold / Celeron / 2012–2017 Intel MacBooks) and Raspberry Pi 4/5/400 without Windows bloat or technical maintenance.
+Build **TAU OS** (*Turn Anything Usable* — *"When you think your device is obsolete, we revive it."*), a free, lightweight, mainstream web-first OS that revives older 4 GB laptops (Pentium Gold / Celeron / 2012–2017 Intel MacBooks) and Raspberry Pi 4/5/400 without Windows bloat or technical maintenance.
 
 ### Requirements & Acceptance Checks
 1. **Low-RAM responsiveness:** Boots cleanly on 4 GB RAM with `zRAM` (`zstd`) enabled and idle RAM under ~550 MB.

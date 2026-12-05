@@ -1,5 +1,7 @@
 # TAU OS — Turn Anything Usable
 
+> *When you think your device is obsolete, we revive it.*
+
 Lightweight, scam-safe, web-first Linux OS built on **Debian 64-bit** to give old laptops (2–4 GB RAM Windows PCs, 2012–2017 Intel MacBooks) and **Raspberry Pi 4/5/400** a fast, zero-maintenance second life.
 
 ## Design Goals
