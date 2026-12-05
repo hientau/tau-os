@@ -50,7 +50,7 @@ for jf in ["releases.example.json", "installer/src-tauri/tauri.conf.json", "comm
         data = json.load(open(jf, encoding="utf-8"))
         if jf == "releases.example.json":
             ids = [e["id"] for e in data.get("editions", [])]
-            assert ids == ["pc-lite", "pc-core", "intel-mac", "rpi-arm64"], f"Unexpected editions: {ids}"
+            assert ids == ["pc-lite", "pc-core", "intel-mac", "rpi-arm64", "openstack-virtio"], f"Unexpected editions: {ids}"
     except Exception as e:
         errors.append(f"JSON {jf}: {e}")
 
@@ -85,6 +85,7 @@ try:
         glob.glob(".github/**/*.yml", recursive=True)
         + glob.glob("targets/**/branding.desc", recursive=True)
         + glob.glob("targets/**/partition-*.conf", recursive=True)
+        + glob.glob("targets/**/99-tau-openstack.cfg", recursive=True)
     ):
         data = yaml.safe_load(open(yf, encoding="utf-8"))
         if yf.endswith("partition-easy.conf"):

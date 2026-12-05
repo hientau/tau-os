@@ -54,6 +54,19 @@
       "highlights": ["Direct microSD image", "Pi hardware video accel", "Native ARM .apk (Waydroid)"],
       "url": "https://github.com/OWNER/tau-os/releases/download/v0.1.0/tau-os-0.1-rpi-arm64.img.xz",
       "sha256": "REPLACE_AFTER_RELEASE_BUILD"
+    },
+    {
+      "id": "openstack-virtio",
+      "name": "TAU OS Cloud / OpenStack (VirtIO)",
+      "target_device": "OpenStack / KVM / Proxmox VM",
+      "arch": "x86_64",
+      "min_ram_gb": 2,
+      "idle_ram_mb": 360,
+      "image_size_gb": 1.1,
+      "format": "qcow2",
+      "highlights": ["Built-in VirtIO blk/scsi/net/gpu", "cloud-init + auto-grow root", "qemu-guest-agent + spice-vdagent"],
+      "url": "https://github.com/OWNER/tau-os/releases/download/v0.1.0/tau-os-0.1-openstack-amd64.qcow2",
+      "sha256": "REPLACE_AFTER_RELEASE_BUILD"
     }
   ]
 }

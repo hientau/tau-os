@@ -1,0 +1,10 @@
+# TAU OS OpenStack / KVM / Proxmox VirtIO cloud-desktop packages
+# Standard Debian 12 kernel includes virtio_blk, virtio_scsi, virtio_net, virtio_gpu, virtio_balloon, virtio_rng.
+
+cloud-init
+cloud-guest-utils
+cloud-initramfs-growroot
+qemu-guest-agent
+spice-vdagent
+openssh-server
+xrdp
