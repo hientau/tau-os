@@ -160,14 +160,14 @@ chroot "${WORK_DIR}/mnt" /bin/bash /tmp/apply-common.sh
 chroot "${WORK_DIR}/mnt" /bin/bash /tmp/apply-openstack.sh
 rm -f "${WORK_DIR}/mnt/tmp/apply-common.sh" "${WORK_DIR}/mnt/tmp/apply-openstack.sh"
 
-# Hard QA gate: refuse to package if grub.cfg points to a loopback device instead of UUID
+# Hard QA gate: refuse to package if grub.cfg points to a loopback device instead of UUID/PARTUUID
 if [[ -f "${WORK_DIR}/mnt/boot/grub/grub.cfg" ]]; then
   if grep -qE 'root=/dev/(mapper/)?loop' "${WORK_DIR}/mnt/boot/grub/grub.cfg"; then
     echo "FATAL: /boot/grub/grub.cfg contains loopback root= device!" >&2
     exit 1
   fi
-  grep -q 'root=UUID=' "${WORK_DIR}/mnt/boot/grub/grub.cfg" || { echo "FATAL: /boot/grub/grub.cfg missing root=UUID=!" >&2; exit 1; }
-  echo "[TAU OS OpenStack] Verified grub.cfg uses root=UUID= (zero loopback refs)."
+  grep -qE 'root=(PART)?UUID=' "${WORK_DIR}/mnt/boot/grub/grub.cfg" || { echo "FATAL: /boot/grub/grub.cfg missing root=UUID/PARTUUID!" >&2; exit 1; }
+  echo "[TAU OS OpenStack] Verified grub.cfg uses UUID/PARTUUID root (zero loopback refs)."
 fi
 
 # Restore resolv.conf before unmounting
