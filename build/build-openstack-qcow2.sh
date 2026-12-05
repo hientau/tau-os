@@ -176,8 +176,9 @@ trap - EXIT
 
 echo "[TAU OS OpenStack] Converting & compressing final qcow2 image..."
 qemu-img convert -f raw -O qcow2 -c "${RAW_IMG}" "${TMP_QCOW2}"
+HASH="$(sha256sum "${TMP_QCOW2}" | awk '{print $1}')"
 cp "${TMP_QCOW2}" "${OUT_QCOW2}"
-(cd "${OUT_DIR}" && sha256sum "$(basename "${OUT_QCOW2}")" > "$(basename "${OUT_QCOW2}").sha256")
+printf "%s  %s\n" "${HASH}" "$(basename "${OUT_QCOW2}")" > "${OUT_QCOW2}.sha256"
 rm -rf "${WORK_DIR}"
 
 echo "[TAU OS OpenStack] Built: ${OUT_QCOW2}"
