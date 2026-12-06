@@ -4,6 +4,22 @@
 
 Lightweight, scam-safe, web-first Linux OS built on **Debian 64-bit** to give old laptops (2–4 GB RAM Windows PCs, 2012–2017 Intel MacBooks) and **Raspberry Pi 4/5/400** a fast, zero-maintenance second life.
 
+## TAU OS Installer (USB / SD Creator)
+
+Create a bootable TAU OS USB drive or microSD card in 3 guided steps (English, Français, Tiếng Việt) with built-in removable-drive safety checks and SHA-256 verification.
+
+![TAU OS Installer — Choose your device to revive](docs/images/tau-installer.png)
+
+### Download Installer by Operating System
+Automated native builds are produced by [**Build TAU OS Installer Executables**](https://github.com/hientau/tau-os/actions/workflows/build-installer.yml) (click the latest green run → **Artifacts** — or grab tagged releases from [Releases](https://github.com/hientau/tau-os/releases)):
+
+| Operating System | Architecture | Package / Artifact | Notes |
+|---|---|---|---|
+| **Windows 10 / 11** | `x86_64` (Intel / AMD) | `tau-installer-windows-x64-exe` (`.exe` NSIS setup) | Standard Windows laptops & desktops |
+| **Windows 11 on ARM** | `ARM64` (`aarch64`) | `tau-installer-windows-arm64-exe` (`.exe` NSIS setup) | Native for Snapdragon laptops (e.g., Samsung Galaxy Book) |
+| **Linux (Debian / Ubuntu / TAU OS)** | `x86_64` | `tau-installer-linux-x64-deb` (`.deb`) | Install via `sudo apt install ./tau-installer_*.deb` |
+| **macOS** | Apple Silicon (`arm64`) / Intel | `tau-installer-macos-arm64-dmg` (`.dmg`) or build locally (`cd installer/src-tauri && cargo tauri build`) | macOS CI runner depends on GitHub Actions macOS quota |
+
 ## Design Goals
 - **Runs fast on 4 GB RAM:** ~350–450 MB RAM at idle (XFCE + `zRAM` `zstd` compression + Chromium Memory Saver).
 - **One shared base, three targets:**
