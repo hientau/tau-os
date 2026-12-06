@@ -32,25 +32,70 @@ tau-os/
 │   └── hooks/apply-common.sh      # Idempotent hook run inside live-build & pi-gen
 ├── targets/
 │   ├── x86_64/                    # Debian live-build + Calamares + Intel MacBook extras
-│   └── rpi-arm64/                 # Raspberry Pi pi-gen stage integrating common/
+│   ├── rpi-arm64/                 # Raspberry Pi pi-gen stage integrating common/
+│   └── openstack-qcow2/           # OpenStack / OVHcloud / KVM VirtIO + cloud-init + xrdp
 ├── overlays/
 │   └── personal/                  # Optional Tailscale + Mac mini shortcuts (zero secrets)
 ├── build/
 │   ├── build-x86-iso.sh           # Build bootable x86_64 ISO via Docker (or native Linux)
-│   └── build-rpi-img.sh           # Build flashable Raspberry Pi arm64 image via Docker/Linux
+│   ├── build-rpi-img.sh           # Build flashable Raspberry Pi arm64 image via Docker/Linux
+│   └── build-openstack-qcow2.sh   # Build VirtIO OpenStack .qcow2 cloud desktop image
 └── .github/workflows/
-    └── build-x86-iso.yml          # Free native x86_64 GitHub Actions ISO builder
+    ├── build-x86-iso.yml          # Free native x86_64 GitHub Actions ISO builder
+    └── build-openstack-qcow2.yml  # Free GitHub Actions OpenStack QCOW2 builder
 ```
 
 ## Quick Build (x86_64 `.iso` for Pentium Gold / Intel MacBook)
-- **Fastest ($0):** Push to GitHub and run the manual **Build TAU OS x86_64 ISO** workflow (native x86_64 runner, ~15–20 min).
-- **Local via Docker (Linux or Mac mini with Docker Desktop):**
+- **Fastest ($0):** Run the manual **Build TAU OS x86_64 ISO** workflow in GitHub Actions (native x86_64 runner, ~15–20 min).
+- **Local via Docker (Linux or macOS with Docker Desktop):**
   ```bash
   ./build/build-x86-iso.sh --profile public
   # or with Personal overlay (Tailscale + Mac mini shortcuts):
   ./build/build-x86-iso.sh --profile personal
   ```
 
+## Upload & Boot on OVHcloud Public Cloud / OpenStack (`.qcow2`)
+TAU OS includes a dedicated **VirtIO + `cloud-init` + QEMU Guest Agent + LightDM/xrdp** cloud desktop image verified on **OVHcloud Public Cloud** (also works on KVM and Proxmox).
+
+### 1. Build the `.qcow2` image
+- **GitHub Actions:** Run **Build TAU OS OpenStack QCOW2** (`.github/workflows/build-openstack-qcow2.yml`) and download `tau-os-0.1-openstack-amd64.qcow2` + `.sha256`.
+- **Or locally via Docker / Linux:**
+  ```bash
+  ./build/build-openstack-qcow2.sh --profile public
+  ```
+
+### 2. Upload to OVHcloud via OpenStack CLI (`openrc.sh` — Recommended for 1+ GB images)
+1. In the **OVHcloud Control Panel → Public Cloud → Users & Roles**, download your project's **`openrc.sh`** for your target region (e.g., `BHS5`, `GRA11`, `SBG5`).
+2. Source it and upload with OVHcloud's VirtIO & `cloud-init` metadata properties:
+   ```bash
+   source openrc.sh
+   openstack image create "TAU OS 0.1" \
+     --file tau-os-0.1-openstack-amd64.qcow2 \
+     --disk-format qcow2 \
+     --container-format bare \
+     --private \
+     --property distribution=debian \
+     --property hw_disk_bus=scsi \
+     --property hw_scsi_model=virtio-scsi \
+     --property hw_vif_model=virtio \
+     --property hw_qemu_guest_agent=yes \
+     --property image_original_user=tau
+   ```
+3. **Alternative (OVHcloud Horizon Web UI):** Open [horizon.cloud.ovh.net](https://horizon.cloud.ovh.net/) → select your region → **Compute → Images → Create Image** → choose **QCOW2 - QEMU Emulator**, upload the `.qcow2` file, and add the same metadata keys above (note: CLI is much more reliable than browser uploads for 1+ GB files).
+
+### 3. Launch & Connect to the Remote Desktop
+1. Launch a new instance from your **`TAU OS 0.1`** private image (e.g., `b2-7` or `b3-8`), attach your **SSH keypair**, and attach `Ext-Net` (plus any private vRack network).
+2. Connect via SSH and set a desktop password for user `tau`:
+   ```bash
+   ssh tau@<your-instance-public-ip>
+   sudo passwd tau
+   ```
+3. Connect securely to your TAU OS desktop without exposing public RDP/VNC ports:
+   - **With [CraftVNC](https://github.com/hientau/CraftVNC) (built-in SSH tunnel):** start `vncserver :1 -geometry 1920x1080 -depth 24 -localhost yes` on the VM, then open CraftVNC and select the **TAU OS Cloud VM (SSH Tunnel)** preset.
+   - **With Remote Desktop (`xrdp`):** open `ssh -L 13389:127.0.0.1:3389 tau@<your-instance-public-ip>` (or use Tailscale) and connect Windows Remote Desktop / macOS Windows App to **`localhost:13389`**.
+
 ## Known Hardware Caveats
+- **Intel / AMD (`x86_64`) Chromebooks:** Supported after enabling Developer Mode and flashing MrChromebox open-source UEFI firmware (some models need `chromebook-linux-audio` for internal speakers).
+- **Windows-on-ARM laptops (e.g., Samsung Galaxy Book Snapdragon) & ARM Chromebooks:** Not supported out of the box due to per-board proprietary device-tree blobs (DTBs) and firmware; use **CraftVNC** (Windows ARM64 build) to connect to a TAU OS cloud VM instead.
 - **2018–2020 Intel MacBooks with Apple T2 chip** need the `t2linux` patched kernel for internal keyboard/trackpad/SSD/audio (planned as a separate variant after v1).
 - **Locked devices** (PS4/PS5, iPhones, locked Android tablets) cannot boot custom OS images.
