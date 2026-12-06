@@ -6,6 +6,8 @@ const I18N = {
     sub1: "Pick any TAU OS edition below, or click Auto-Detect to match this computer's hardware.",
     detect_btn: "Auto-Detect Hardware",
     detect_label: "Detected hardware:",
+    supported_label: "Supported for this system:",
+    best_match: "★ Best match for this PC",
     selected_prefix: "Selected:",
     selected_pill: "✓ Selected",
     popular: "Most Popular",
@@ -56,6 +58,8 @@ const I18N = {
     sub1: "Choisissez n'importe quelle édition TAU OS ci-dessous, ou cliquez sur Détection auto pour analyser ce PC.",
     detect_btn: "Détecter mon matériel",
     detect_label: "Matériel détecté :",
+    supported_label: "Édition supportée pour cet appareil :",
+    best_match: "★ Recommandé pour ce PC",
     selected_prefix: "Choix actuel :",
     selected_pill: "✓ Sélectionné",
     popular: "Populaire",
@@ -106,6 +110,8 @@ const I18N = {
     sub1: "Chọn bất kỳ phiên bản TAU OS nào bên dưới, hoặc bấm Tự nhận diện phần cứng của máy này.",
     detect_btn: "Tự nhận diện phần cứng",
     detect_label: "Phần cứng nhận diện:",
+    supported_label: "Bản hỗ trợ cho máy này:",
+    best_match: "★ Phù hợp nhất cho máy này",
     selected_prefix: "Đang chọn:",
     selected_pill: "✓ Đã chọn",
     popular: "Phổ biến",
@@ -160,6 +166,7 @@ const TARGET_LABEL_KEYS = {
 
 let lang = "en";
 let selectedTarget = "old-pc";
+let recommendedMatchTarget = null;
 let selectedDrive = null;
 
 function tauriInvoke(cmd, args) {
@@ -179,6 +186,11 @@ function updateSelectedUI() {
     if (pill) {
       pill.textContent = t.selected_pill;
       pill.classList.toggle("hidden", !active);
+    }
+    const matchPill = card.querySelector(".match-pill");
+    if (matchPill) {
+      matchPill.textContent = t.best_match;
+      matchPill.classList.toggle("hidden", card.dataset.target !== recommendedMatchTarget);
     }
   });
   const titleKey = TARGET_LABEL_KEYS[selectedTarget] || "pc_title";
@@ -206,6 +218,7 @@ function selectTarget(targetId) {
 
 async function runHardwareDetect(applyRecommendation) {
   const hwText = document.getElementById("hw-summary");
+  const hwSupported = document.getElementById("hw-supported");
   const hwNote = document.getElementById("hw-note");
   const badge = document.getElementById("env-badge");
   const banner = document.getElementById("hw-banner");
@@ -217,23 +230,29 @@ async function runHardwareDetect(applyRecommendation) {
       const info = await invoked;
       const ramPart = info.ram_gb ? ` • ${info.ram_gb} GB RAM` : "";
       hwText.textContent = `${info.model} — ${info.cpu} (${info.os} / ${info.arch}${ramPart})`;
+      hwSupported.textContent = info.supported_edition_label || info.recommended_target;
+      hwSupported.style.color = info.host_bare_metal_supported ? "var(--accent)" : "#fcd34d";
       hwNote.textContent = info.reason;
       banner.classList.toggle("hw-warn", !info.host_bare_metal_supported);
+      recommendedMatchTarget = info.host_bare_metal_supported ? info.recommended_target : null;
       if (applyRecommendation && info.recommended_target) {
         selectTarget(info.recommended_target);
+      } else {
+        updateSelectedUI();
       }
       return;
     } catch (err) {
       hwText.textContent = `Hardware probe fallback (${err})`;
+      hwSupported.textContent = "Pick a target edition below";
     }
   } else {
     badge.textContent = "Preview mode (browser)";
-    const ua = navigator.userAgent || "";
     const mem = navigator.deviceMemory ? ` • ~${navigator.deviceMemory} GB RAM` : "";
     hwText.textContent = `${navigator.platform || "Browser host"}${mem}`;
-    hwNote.textContent = /Mac/i.test(ua)
-      ? "Preview mode — click any edition card below to choose your target."
-      : "Preview mode — click any edition card below to choose your target.";
+    hwSupported.textContent = "TAU Core — Old Windows PC (preview)";
+    hwNote.textContent = "Preview mode — click any edition card below to choose your target.";
+    recommendedMatchTarget = "old-pc";
+    updateSelectedUI();
   }
 }
 

@@ -349,6 +349,7 @@
     <div class="hw-banner" id="hw-banner">
       <div class="hw-meta">
         <div><strong data-i18n="detect_label">Detected hardware:</strong> <span id="hw-summary">Checking…</span></div>
+        <div style="margin-top:3px"><strong data-i18n="supported_label">Supported for this system:</strong> <span id="hw-supported" style="font-weight:700;color:var(--accent)">Detecting…</span></div>
         <div class="hw-note" id="hw-note">Matching the right TAU OS edition for your machine…</div>
       </div>
       <button type="button" class="btn btn-ghost btn-sm" id="btn-detect" data-i18n="detect_btn">Auto-Detect Hardware</button>
@@ -357,6 +358,7 @@
     <div class="grid">
       <button type="button" class="card selected" data-target="old-pc" aria-pressed="true">
         <div class="badge-stack">
+          <span class="badge match-pill hidden" data-i18n="best_match">★ Best match for this PC</span>
           <span class="badge" data-i18n="popular">Most Popular</span>
           <span class="selected-pill">✓ Selected</span>
         </div>
@@ -370,6 +372,7 @@
 
       <button type="button" class="card" data-target="pc-lite" aria-pressed="false">
         <div class="badge-stack">
+          <span class="badge match-pill hidden" data-i18n="best_match">★ Best match for this PC</span>
           <span class="selected-pill hidden">✓ Selected</span>
         </div>
         <div class="card-icon">
@@ -382,6 +385,7 @@
 
       <button type="button" class="card" data-target="intel-mac" aria-pressed="false">
         <div class="badge-stack">
+          <span class="badge match-pill hidden" data-i18n="best_match">★ Best match for this PC</span>
           <span class="selected-pill hidden">✓ Selected</span>
         </div>
         <div class="card-icon">
@@ -394,6 +398,7 @@
 
       <button type="button" class="card" data-target="rpi-arm64" aria-pressed="false">
         <div class="badge-stack">
+          <span class="badge match-pill hidden" data-i18n="best_match">★ Best match for this PC</span>
           <span class="selected-pill hidden">✓ Selected</span>
         </div>
         <div class="card-icon">

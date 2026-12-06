@@ -23,6 +23,7 @@ pub struct HostSuggestion {
     pub model: String,
     pub ram_gb: u32,
     pub recommended_target: String,
+    pub supported_edition_label: String,
     pub host_bare_metal_supported: bool,
     pub reason: String,
 }
@@ -36,24 +37,32 @@ pub struct FlashPlan {
 }
 
 /// Pure recommendation logic (unit-tested across all device classes).
-fn recommend_for_hardware(os: &str, arch: &str, ram_gb: u32, model: &str) -> (String, bool, String) {
+fn recommend_for_hardware(
+    os: &str,
+    arch: &str,
+    ram_gb: u32,
+    model: &str,
+) -> (String, String, bool, String) {
     if os == "windows" && arch == "aarch64" {
         return (
             "old-pc".to_string(),
+            "TAU OS Cloud VM (via CraftVNC) — no bare-metal Snapdragon ISO yet".to_string(),
             false,
-            "Windows on ARM (Snapdragon) detected — bare-metal TAU OS isn't supported on Snapdragon yet. Pick the target PC/Mac/Pi you are creating a USB/SD drive for (or use CraftVNC to connect to a TAU OS cloud VM).".to_string(),
+            "Windows on ARM (Snapdragon) detected — bare-metal TAU OS isn't supported on Snapdragon yet. Use CraftVNC on this laptop to connect to a TAU OS cloud VM, or pick any card below to create a USB/SD drive for another PC, Intel Mac, or Raspberry Pi.".to_string(),
         );
     }
     if os == "macos" && arch == "aarch64" {
         return (
             "old-pc".to_string(),
+            "TAU OS Cloud VM (via CraftVNC) — USB creator mode for other devices".to_string(),
             false,
-            "Apple Silicon Mac detected — pick the older PC, Intel MacBook, or Raspberry Pi you want to revive with this USB/SD creator.".to_string(),
+            "Apple Silicon Mac detected — pick the older PC, Intel MacBook, or Raspberry Pi below to create a bootable TAU OS USB/SD drive for it.".to_string(),
         );
     }
     if os == "macos" && arch == "x86_64" {
         return (
             "intel-mac".to_string(),
+            "TAU Mac — Intel MacBook (2012–2017)".to_string(),
             true,
             format!("Intel Mac ({model}) detected — matched TAU Mac with Broadcom Wi-Fi & mbpfan."),
         );
@@ -61,6 +70,7 @@ fn recommend_for_hardware(os: &str, arch: &str, ram_gb: u32, model: &str) -> (St
     if os == "linux" && arch == "aarch64" {
         return (
             "rpi-arm64".to_string(),
+            "TAU Pi — Raspberry Pi 4 / 5 / 400".to_string(),
             true,
             "Linux ARM64 detected — matched TAU Pi for Raspberry Pi 4 / 5 / 400.".to_string(),
         );
@@ -68,6 +78,7 @@ fn recommend_for_hardware(os: &str, arch: &str, ram_gb: u32, model: &str) -> (St
     if ram_gb > 0 && ram_gb <= 3 {
         return (
             "pc-lite".to_string(),
+            "TAU Lite — Ultra-Old (2 GB RAM)".to_string(),
             true,
             format!("{ram_gb} GB RAM x86_64 PC detected — matched TAU Lite (260 MB idle, 150% zRAM)."),
         );
@@ -79,6 +90,7 @@ fn recommend_for_hardware(os: &str, arch: &str, ram_gb: u32, model: &str) -> (St
     };
     (
         "old-pc".to_string(),
+        "TAU Core — Old Windows PC".to_string(),
         true,
         format!("{ram_note}x86_64 PC detected — matched TAU Core (full lightweight desktop)."),
     )
@@ -157,7 +169,7 @@ fn detect_host() -> HostSuggestion {
     let os = std::env::consts::OS.to_string();
     let arch = std::env::consts::ARCH.to_string();
     let (cpu, model, ram_gb) = probe_hardware_details();
-    let (recommended_target, host_bare_metal_supported, reason) =
+    let (recommended_target, supported_edition_label, host_bare_metal_supported, reason) =
         recommend_for_hardware(&os, &arch, ram_gb, &model);
     HostSuggestion {
         os,
@@ -166,6 +178,7 @@ fn detect_host() -> HostSuggestion {
         model,
         ram_gb,
         recommended_target,
+        supported_edition_label,
         host_bare_metal_supported,
         reason,
     }
@@ -360,8 +373,10 @@ mod tests {
         assert_eq!(recommend_for_hardware("windows", "x86_64", 8, "ThinkPad").0, "old-pc");
         assert_eq!(recommend_for_hardware("macos", "x86_64", 8, "MacBookAir7,2").0, "intel-mac");
         assert_eq!(recommend_for_hardware("linux", "aarch64", 4, "Raspberry Pi 4").0, "rpi-arm64");
-        let (target, bare_metal, note) = recommend_for_hardware("windows", "aarch64", 8, "Samsung Galaxy Book");
+        let (target, label, bare_metal, note) =
+            recommend_for_hardware("windows", "aarch64", 8, "Samsung Galaxy Book");
         assert_eq!(target, "old-pc");
+        assert!(label.contains("CraftVNC"));
         assert!(!bare_metal);
         assert!(note.contains("Snapdragon"));
     }
