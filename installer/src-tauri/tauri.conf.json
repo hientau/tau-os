@@ -7,19 +7,21 @@
     "frontendDist": "../ui"
   },
   "app": {
+    "withGlobalTauri": true,
     "windows": [
       {
+        "label": "main",
         "title": "TAU OS — Turn Anything Usable",
-        "width": 920,
-        "height": 640,
+        "width": 960,
+        "height": 760,
         "minWidth": 820,
-        "minHeight": 580,
+        "minHeight": 600,
         "resizable": true,
         "center": true
       }
     ],
     "security": {
-      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; img-src 'self' data:"
+      "csp": "default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'; img-src 'self' data:"
     }
   },
   "bundle": {

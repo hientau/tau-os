@@ -113,8 +113,9 @@ if command -v node >/dev/null 2>&1; then
   if node - <<'JS'
 const fs = require("fs");
 const html = fs.readFileSync("installer/ui/index.html", "utf8");
-const m = html.match(/const I18N = (\{[\s\S]*?\n  \});/);
-if (!m) { console.error("Could not locate I18N block"); process.exit(1); }
+const js = fs.readFileSync("installer/ui/app.js", "utf8");
+const m = js.match(/const I18N = (\{[\s\S]*?\n\});/);
+if (!m) { console.error("Could not locate I18N block in installer/ui/app.js"); process.exit(1); }
 const I18N = Function("return " + m[1])();
 const langs = ["en", "fr", "vi"];
 const targets = ["old-pc", "pc-lite", "intel-mac", "rpi-arm64"];

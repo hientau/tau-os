@@ -19,7 +19,12 @@ pub struct RemovableDrive {
 pub struct HostSuggestion {
     pub os: String,
     pub arch: String,
+    pub cpu: String,
+    pub model: String,
+    pub ram_gb: u32,
     pub recommended_target: String,
+    pub host_bare_metal_supported: bool,
+    pub reason: String,
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -30,22 +35,139 @@ pub struct FlashPlan {
     pub message: String,
 }
 
-/// Detect the current host OS/architecture so the UI can highlight the most likely device.
+/// Pure recommendation logic (unit-tested across all device classes).
+fn recommend_for_hardware(os: &str, arch: &str, ram_gb: u32, model: &str) -> (String, bool, String) {
+    if os == "windows" && arch == "aarch64" {
+        return (
+            "old-pc".to_string(),
+            false,
+            "Windows on ARM (Snapdragon) detected — bare-metal TAU OS isn't supported on Snapdragon yet. Pick the target PC/Mac/Pi you are creating a USB/SD drive for (or use CraftVNC to connect to a TAU OS cloud VM).".to_string(),
+        );
+    }
+    if os == "macos" && arch == "aarch64" {
+        return (
+            "old-pc".to_string(),
+            false,
+            "Apple Silicon Mac detected — pick the older PC, Intel MacBook, or Raspberry Pi you want to revive with this USB/SD creator.".to_string(),
+        );
+    }
+    if os == "macos" && arch == "x86_64" {
+        return (
+            "intel-mac".to_string(),
+            true,
+            format!("Intel Mac ({model}) detected — matched TAU Mac with Broadcom Wi-Fi & mbpfan."),
+        );
+    }
+    if os == "linux" && arch == "aarch64" {
+        return (
+            "rpi-arm64".to_string(),
+            true,
+            "Linux ARM64 detected — matched TAU Pi for Raspberry Pi 4 / 5 / 400.".to_string(),
+        );
+    }
+    if ram_gb > 0 && ram_gb <= 3 {
+        return (
+            "pc-lite".to_string(),
+            true,
+            format!("{ram_gb} GB RAM x86_64 PC detected — matched TAU Lite (260 MB idle, 150% zRAM)."),
+        );
+    }
+    let ram_note = if ram_gb > 0 {
+        format!("{ram_gb} GB RAM ")
+    } else {
+        String::new()
+    };
+    (
+        "old-pc".to_string(),
+        true,
+        format!("{ram_note}x86_64 PC detected — matched TAU Core (full lightweight desktop)."),
+    )
+}
+
+#[cfg(target_os = "windows")]
+fn probe_hardware_details() -> (String, String, u32) {
+    let ps = "$cs = Get-CimInstance Win32_ComputerSystem; $cpu = (Get-CimInstance Win32_Processor | Select-Object -First 1).Name; [PSCustomObject]@{ Model = ($cs.Manufacturer + ' ' + $cs.Model).Trim(); Cpu = $cpu; RamGb = [math]::Round($cs.TotalPhysicalMemory / 1GB) } | ConvertTo-Json -Compress";
+    let mut cmd = Command::new("powershell");
+    cmd.args(["-NoProfile", "-Command", ps]);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    if let Ok(out) = cmd.output() {
+        if let Ok(v) = serde_json::from_slice::<serde_json::Value>(&out.stdout) {
+            let cpu = v.get("Cpu").and_then(|x| x.as_str()).unwrap_or("Unknown CPU").trim().to_string();
+            let model = v.get("Model").and_then(|x| x.as_str()).unwrap_or("Windows PC").trim().to_string();
+            let ram = v.get("RamGb").and_then(|x| x.as_u64()).unwrap_or(0) as u32;
+            return (cpu, model, ram);
+        }
+    }
+    ("Unknown CPU".into(), "Windows PC".into(), 0)
+}
+
+#[cfg(target_os = "macos")]
+fn probe_hardware_details() -> (String, String, u32) {
+    let sysctl = |key: &str| -> String {
+        Command::new("sysctl")
+            .args(["-n", key])
+            .output()
+            .ok()
+            .map(|o| String::from_utf8_lossy(&o.stdout).trim().to_string())
+            .unwrap_or_default()
+    };
+    let cpu = sysctl("machdep.cpu.brand_string");
+    let model = sysctl("hw.model");
+    let mem_bytes: u64 = sysctl("hw.memsize").parse().unwrap_or(0);
+    let ram_gb = ((mem_bytes as f64) / (1024.0 * 1024.0 * 1024.0)).round() as u32;
+    (
+        if cpu.is_empty() { "Apple/Intel CPU".into() } else { cpu },
+        if model.is_empty() { "Mac".into() } else { model },
+        ram_gb,
+    )
+}
+
+#[cfg(target_os = "linux")]
+fn probe_hardware_details() -> (String, String, u32) {
+    let cpu = std::fs::read_to_string("/proc/cpuinfo")
+        .ok()
+        .and_then(|s| {
+            s.lines()
+                .find(|l| l.starts_with("model name") || l.starts_with("Model"))
+                .and_then(|l| l.split(':').nth(1))
+                .map(|v| v.trim().to_string())
+        })
+        .unwrap_or_else(|| "Linux CPU".into());
+    let model = std::fs::read_to_string("/sys/class/dmi/id/product_name")
+        .or_else(|_| std::fs::read_to_string("/proc/device-tree/model"))
+        .map(|s| s.trim_matches('\0').trim().to_string())
+        .unwrap_or_else(|_| "Linux PC".into());
+    let ram_gb = std::fs::read_to_string("/proc/meminfo")
+        .ok()
+        .and_then(|s| s.lines().find(|l| l.starts_with("MemTotal:")).map(str::to_string))
+        .and_then(|l| l.split_whitespace().nth(1).and_then(|n| n.parse::<u64>().ok()))
+        .map(|kb| ((kb as f64) / (1024.0 * 1024.0)).round() as u32)
+        .unwrap_or(0);
+    (cpu, model, ram_gb)
+}
+
+/// Detect the current host OS, architecture, CPU, model, and RAM so the UI can recommend the right build.
 #[tauri::command]
 fn detect_host() -> HostSuggestion {
     let os = std::env::consts::OS.to_string();
     let arch = std::env::consts::ARCH.to_string();
-    let recommended_target = if os == "macos" && arch == "x86_64" {
-        "intel-mac".to_string()
-    } else if arch == "aarch64" && os == "linux" {
-        "rpi-arm64".to_string()
-    } else {
-        "old-pc".to_string()
-    };
+    let (cpu, model, ram_gb) = probe_hardware_details();
+    let (recommended_target, host_bare_metal_supported, reason) =
+        recommend_for_hardware(&os, &arch, ram_gb, &model);
     HostSuggestion {
         os,
         arch,
+        cpu,
+        model,
+        ram_gb,
         recommended_target,
+        host_bare_metal_supported,
+        reason,
     }
 }
 
@@ -114,8 +236,15 @@ fn list_removable_drives() -> Result<Vec<RemovableDrive>, String> {
     #[cfg(target_os = "windows")]
     {
         let ps = "Get-Disk | Where-Object { $_.BusType -in @('USB','SD') -and -not $_.IsSystem -and -not $_.IsBoot } | Select-Object Number,FriendlyName,Size,BusType | ConvertTo-Json -Compress";
-        let output = Command::new("powershell")
-            .args(["-NoProfile", "-Command", ps])
+        let mut cmd = Command::new("powershell");
+        cmd.args(["-NoProfile", "-Command", ps]);
+        #[cfg(windows)]
+        {
+            use std::os::windows::process::CommandExt;
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+        let output = cmd
             .output()
             .map_err(|e| format!("PowerShell failed: {}", e))?;
         let raw = String::from_utf8_lossy(&output.stdout).trim().to_string();
@@ -221,6 +350,19 @@ mod tests {
     #[test]
     fn detects_valid_target_id() {
         let suggestion = detect_host();
-        assert!(["old-pc", "intel-mac", "rpi-arm64"].contains(&suggestion.recommended_target.as_str()));
+        assert!(["old-pc", "pc-lite", "intel-mac", "rpi-arm64"]
+            .contains(&suggestion.recommended_target.as_str()));
+    }
+
+    #[test]
+    fn recommends_correctly_across_hardware_classes() {
+        assert_eq!(recommend_for_hardware("windows", "x86_64", 2, "Netbook").0, "pc-lite");
+        assert_eq!(recommend_for_hardware("windows", "x86_64", 8, "ThinkPad").0, "old-pc");
+        assert_eq!(recommend_for_hardware("macos", "x86_64", 8, "MacBookAir7,2").0, "intel-mac");
+        assert_eq!(recommend_for_hardware("linux", "aarch64", 4, "Raspberry Pi 4").0, "rpi-arm64");
+        let (target, bare_metal, note) = recommend_for_hardware("windows", "aarch64", 8, "Samsung Galaxy Book");
+        assert_eq!(target, "old-pc");
+        assert!(!bare_metal);
+        assert!(note.contains("Snapdragon"));
     }
 }

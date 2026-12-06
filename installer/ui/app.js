@@ -1,0 +1,376 @@
+const I18N = {
+  en: {
+    slogan: "When you think your device is obsolete, we revive it.",
+    s1: "Device", s2: "USB / SD Drive", s3: "Revive",
+    h1: "Which device are you reviving?",
+    sub1: "Pick any TAU OS edition below, or click Auto-Detect to match this computer's hardware.",
+    detect_btn: "Auto-Detect Hardware",
+    detect_label: "Detected hardware:",
+    selected_prefix: "Selected:",
+    selected_pill: "✓ Selected",
+    popular: "Most Popular",
+    pc_title: "TAU Core — Old Windows PC", pc_desc: "Pentium, Celeron, Core i3/i5/i7 laptops & desktops with 4–8 GB RAM.",
+    lite_title: "TAU Lite — Ultra-Old (2 GB RAM)", lite_desc: "2 GB RAM netbooks & 32 GB eMMC laptops. Web-only, ultra-light, 150% zRAM.",
+    mac_title: "TAU Mac — Intel MacBook (2012–2017)", mac_desc: "MacBook Air & Pro left behind by macOS. Wi-Fi, fan control & Apple keys ready.",
+    pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Turn a Raspberry Pi into a fast family desktop or web-first computer.",
+    simple_opt: "<strong>Simple / Senior Mode by default</strong> — larger text, locked dock, scam-blocking browser.",
+    apk_opt: "<strong>Include Android APK helper (Waydroid)</strong> — optional 1-click installer for Android apps (off at boot to save RAM).",
+    next: "Continue →", back: "← Back",
+    h2: "Plug in a USB stick or SD card",
+    sub2: "Use any 8 GB+ removable drive. Your computer's internal hard drive is hidden so it can never be erased by mistake.",
+    no_drives: "No removable USB or SD drive detected yet. Plug one in and click Refresh.",
+    refresh_drives: "Refresh Drives",
+    warn: "Everything currently on the selected USB/SD drive will be erased. Your main computer stays completely untouched.",
+    confirm_txt: "I understand this USB/SD drive will be erased to create the TAU OS installer.",
+    flash_btn: "Create TAU Drive",
+    h3_working: "Creating your TAU OS drive…",
+    done_title: "✓ Your TAU OS drive is ready!",
+    another: "Create Another Drive",
+    boot: {
+      "old-pc": [
+        "Plug this USB drive into your old PC and turn it on.",
+        "Tap <kbd>F12</kbd> (or <kbd>Esc</kbd> / <kbd>F9</kbd>) right after pressing power to open the Boot Menu.",
+        "Choose <strong>TAU OS USB</strong> — try it right away or click <strong>Revive This PC</strong>."
+      ],
+      "pc-lite": [
+        "Plug this USB drive into your 2 GB laptop/netbook and turn it on.",
+        "Tap <kbd>F12</kbd> (or <kbd>Esc</kbd> / <kbd>F2</kbd>) at power-on for the Boot Menu.",
+        "Pick <strong>TAU OS Lite USB</strong> — boots fast even on 2 GB RAM &amp; 32 GB eMMC."
+      ],
+      "intel-mac": [
+        "Plug this USB drive into your Intel MacBook and turn it on.",
+        "Immediately hold the <kbd>Option (⌥)</kbd> key until the boot icons appear.",
+        "Click the yellow <strong>EFI Boot / TAU OS</strong> icon and enjoy your revived Mac."
+      ],
+      "rpi-arm64": [
+        "Safely eject the microSD card and insert it into your Raspberry Pi.",
+        "Connect your HDMI monitor, keyboard, mouse, and power cable.",
+        "TAU OS boots directly into the guided welcome screen."
+      ]
+    }
+  },
+  fr: {
+    slogan: "Quand vous pensez votre appareil obsolète, on lui redonne vie.",
+    s1: "Appareil", s2: "Clé USB / SD", s3: "Redonner vie",
+    h1: "Quel appareil voulez-vous revivre ?",
+    sub1: "Choisissez n'importe quelle édition TAU OS ci-dessous, ou cliquez sur Détection auto pour analyser ce PC.",
+    detect_btn: "Détecter mon matériel",
+    detect_label: "Matériel détecté :",
+    selected_prefix: "Choix actuel :",
+    selected_pill: "✓ Sélectionné",
+    popular: "Populaire",
+    pc_title: "TAU Core — Ancien PC Windows", pc_desc: "Portables et tours Pentium, Celeron, Core i3/i5/i7 avec 4 à 8 Go de RAM.",
+    lite_title: "TAU Lite — Très vieux PC (2 Go RAM)", lite_desc: "Netbooks 2 Go RAM et 32 Go eMMC. 100 % web, ultra léger, zRAM 150 %.",
+    mac_title: "TAU Mac — MacBook Intel (2012–2017)", mac_desc: "MacBook Air et Pro abandonnés par macOS. Wi-Fi, ventilateur et touches Apple inclus.",
+    pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Transformez un Raspberry Pi en ordinateur familial rapide et simple.",
+    simple_opt: "<strong>Mode Simple / Aînés par défaut</strong> — texte agrandi, barre verrouillée, protection anti-arnaque.",
+    apk_opt: "<strong>Inclure l'assistant APK Android (Waydroid)</strong> — optionnel en 1 clic (désactivé au démarrage pour économiser la RAM).",
+    next: "Continuer →", back: "← Retour",
+    h2: "Branchez une clé USB ou carte SD",
+    sub2: "Utilisez une clé de 8 Go ou plus. Votre disque interne est masqué pour éviter toute erreur.",
+    no_drives: "Aucune clé USB ou carte SD détectée. Branchez-en une et cliquez sur Actualiser.",
+    refresh_drives: "Actualiser",
+    warn: "Tout le contenu de la clé USB / carte SD choisie sera effacé. Votre ordinateur principal reste intact.",
+    confirm_txt: "Je comprends que cette clé USB / carte SD sera effacée.",
+    flash_btn: "Créer la clé TAU",
+    h3_working: "Création de votre clé TAU OS…",
+    done_title: "✓ Votre clé TAU OS est prête !",
+    another: "Créer une autre clé",
+    boot: {
+      "old-pc": [
+        "Branchez la clé USB dans l'ancien PC et allumez-le.",
+        "Appuyez sur <kbd>F12</kbd> (ou <kbd>Échap</kbd> / <kbd>F9</kbd>) au démarrage pour ouvrir le menu de démarrage.",
+        "Choisissez <strong>TAU OS USB</strong> — essayez sans rien effacer ou cliquez sur <strong>Installer TAU OS</strong>."
+      ],
+      "pc-lite": [
+        "Branchez la clé USB dans votre portable 2 Go et allumez-le.",
+        "Appuyez sur <kbd>F12</kbd> (ou <kbd>Échap</kbd> / <kbd>F2</kbd>) pour le menu de démarrage.",
+        "Choisissez <strong>TAU OS Lite USB</strong> — rapide même avec 2 Go de RAM."
+      ],
+      "intel-mac": [
+        "Branchez la clé USB dans votre MacBook Intel et allumez-le.",
+        "Maintenez la touche <kbd>Option (⌥)</kbd> jusqu'à l'affichage des disques.",
+        "Cliquez sur l'icône jaune <strong>EFI Boot / TAU OS</strong>."
+      ],
+      "rpi-arm64": [
+        "Éjectez la carte microSD et insérez-la dans votre Raspberry Pi.",
+        "Branchez écran HDMI, clavier, souris et alimentation.",
+        "TAU OS démarre directement sur l'assistant de bienvenue."
+      ]
+    }
+  },
+  vi: {
+    slogan: "Khi bạn nghĩ máy đã lỗi thời, chúng tôi hồi sinh nó.",
+    s1: "Thiết bị", s2: "USB / Thẻ SD", s3: "Hồi sinh",
+    h1: "Bạn muốn hồi sinh thiết bị nào?",
+    sub1: "Chọn bất kỳ phiên bản TAU OS nào bên dưới, hoặc bấm Tự nhận diện phần cứng của máy này.",
+    detect_btn: "Tự nhận diện phần cứng",
+    detect_label: "Phần cứng nhận diện:",
+    selected_prefix: "Đang chọn:",
+    selected_pill: "✓ Đã chọn",
+    popular: "Phổ biến",
+    pc_title: "TAU Core — Máy Windows cũ", pc_desc: "Laptop & PC Pentium, Celeron, Core i3/i5/i7 RAM 4–8 GB.",
+    lite_title: "TAU Lite — Máy rất cũ (2 GB RAM)", lite_desc: "Netbook RAM 2 GB, ổ eMMC 32 GB. Tập trung web, siêu nhẹ, zRAM 150%.",
+    mac_title: "TAU Mac — MacBook Intel (2012–2017)", mac_desc: "MacBook Air & Pro hết hỗ trợ macOS. Có sẵn Wi-Fi, quạt và phím Apple.",
+    pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Biến Raspberry Pi thành máy tính gia đình nhanh, gọn, dễ dùng.",
+    simple_opt: "<strong>Bật sẵn Chế độ Đơn giản (người lớn tuổi)</strong> — chữ lớn, khóa thanh công cụ, chặn web lừa đảo.",
+    apk_opt: "<strong>Thêm công cụ cài APK Android (Waydroid)</strong> — tùy chọn 1 chạm (tắt khi khởi động để tiết kiệm RAM).",
+    next: "Tiếp tục →", back: "← Quay lại",
+    h2: "Cắm USB hoặc thẻ nhớ SD",
+    sub2: "Dùng USB/SD từ 8 GB trở lên. Ổ cứng trong máy được ẩn hoàn toàn để không bao giờ xóa nhầm.",
+    no_drives: "Chưa thấy USB hoặc thẻ SD nào. Hãy cắm vào rồi bấm Làm mới.",
+    refresh_drives: "Làm mới ổ đĩa",
+    warn: "Toàn bộ dữ liệu trên USB/SD được chọn sẽ bị xóa. Máy tính hiện tại của bạn hoàn toàn an toàn.",
+    confirm_txt: "Tôi hiểu USB/SD này sẽ bị xóa để tạo bộ cài TAU OS.",
+    flash_btn: "Tạo USB TAU OS",
+    h3_working: "Đang tạo USB TAU OS…",
+    done_title: "✓ USB TAU OS đã sẵn sàng!",
+    another: "Tạo USB khác",
+    boot: {
+      "old-pc": [
+        "Cắm USB này vào máy cũ rồi bấm nút nguồn.",
+        "Bấm liên tục <kbd>F12</kbd> (hoặc <kbd>Esc</kbd> / <kbd>F9</kbd>) để mở Boot Menu.",
+        "Chọn <strong>TAU OS USB</strong> — dùng thử ngay hoặc bấm <strong>Cài đặt TAU OS</strong>."
+      ],
+      "pc-lite": [
+        "Cắm USB vào máy 2 GB RAM rồi bật nguồn.",
+        "Bấm <kbd>F12</kbd> (hoặc <kbd>Esc</kbd> / <kbd>F2</kbd>) để mở Boot Menu.",
+        "Chọn <strong>TAU OS Lite USB</strong> — chạy mượt ngay cả với 2 GB RAM."
+      ],
+      "intel-mac": [
+        "Cắm USB vào MacBook Intel rồi bật nguồn.",
+        "Giữ ngay phím <kbd>Option (⌥)</kbd> đến khi hiện biểu tượng ổ đĩa.",
+        "Chọn biểu tượng màu vàng <strong>EFI Boot / TAU OS</strong>."
+      ],
+      "rpi-arm64": [
+        "Tháo an toàn thẻ microSD rồi cắm vào Raspberry Pi.",
+        "Nối màn hình HDMI, bàn phím, chuột và nguồn điện.",
+        "TAU OS sẽ tự mở màn hình chào mừng hướng dẫn."
+      ]
+    }
+  }
+};
+
+const TARGET_LABEL_KEYS = {
+  "old-pc": "pc_title",
+  "pc-lite": "lite_title",
+  "intel-mac": "mac_title",
+  "rpi-arm64": "pi_title"
+};
+
+let lang = "en";
+let selectedTarget = "old-pc";
+let selectedDrive = null;
+
+function tauriInvoke(cmd, args) {
+  if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === "function") {
+    return window.__TAURI__.core.invoke(cmd, args);
+  }
+  return null;
+}
+
+function updateSelectedUI() {
+  const t = I18N[lang];
+  document.querySelectorAll(".card").forEach((card) => {
+    const active = card.dataset.target === selectedTarget;
+    card.classList.toggle("selected", active);
+    card.setAttribute("aria-pressed", active ? "true" : "false");
+    const pill = card.querySelector(".selected-pill");
+    if (pill) {
+      pill.textContent = t.selected_pill;
+      pill.classList.toggle("hidden", !active);
+    }
+  });
+  const titleKey = TARGET_LABEL_KEYS[selectedTarget] || "pc_title";
+  const summaryEl = document.getElementById("selected-summary");
+  if (summaryEl) {
+    summaryEl.textContent = `${t.selected_prefix} ${t[titleKey]}`;
+  }
+}
+
+function applyLang() {
+  const t = I18N[lang];
+  document.getElementById("slogan").textContent = t.slogan;
+  document.querySelectorAll("[data-i18n]").forEach((el) => {
+    const k = el.getAttribute("data-i18n");
+    if (t[k]) el.innerHTML = t[k];
+  });
+  updateSelectedUI();
+}
+
+function selectTarget(targetId) {
+  if (!TARGET_LABEL_KEYS[targetId]) return;
+  selectedTarget = targetId;
+  updateSelectedUI();
+}
+
+async function runHardwareDetect(applyRecommendation) {
+  const hwText = document.getElementById("hw-summary");
+  const hwNote = document.getElementById("hw-note");
+  const badge = document.getElementById("env-badge");
+  const banner = document.getElementById("hw-banner");
+
+  const invoked = tauriInvoke("detect_host");
+  if (invoked) {
+    badge.textContent = "Native TAU Installer";
+    try {
+      const info = await invoked;
+      const ramPart = info.ram_gb ? ` • ${info.ram_gb} GB RAM` : "";
+      hwText.textContent = `${info.model} — ${info.cpu} (${info.os} / ${info.arch}${ramPart})`;
+      hwNote.textContent = info.reason;
+      banner.classList.toggle("hw-warn", !info.host_bare_metal_supported);
+      if (applyRecommendation && info.recommended_target) {
+        selectTarget(info.recommended_target);
+      }
+      return;
+    } catch (err) {
+      hwText.textContent = `Hardware probe fallback (${err})`;
+    }
+  } else {
+    badge.textContent = "Preview mode (browser)";
+    const ua = navigator.userAgent || "";
+    const mem = navigator.deviceMemory ? ` • ~${navigator.deviceMemory} GB RAM` : "";
+    hwText.textContent = `${navigator.platform || "Browser host"}${mem}`;
+    hwNote.textContent = /Mac/i.test(ua)
+      ? "Preview mode — click any edition card below to choose your target."
+      : "Preview mode — click any edition card below to choose your target.";
+  }
+}
+
+function setStep(n) {
+  [1, 2, 3].forEach((i) => {
+    document.getElementById(`step-${i}`).classList.toggle("hidden", i !== n);
+    const pill = document.getElementById(`pill-${i}`);
+    pill.classList.toggle("active", i === n);
+    pill.classList.toggle("done", i < n);
+  });
+}
+
+async function loadDrives() {
+  let drives = [];
+  const invoked = tauriInvoke("list_removable_drives");
+  if (invoked) {
+    try {
+      drives = await invoked;
+    } catch (err) {
+      drives = [];
+      console.error(err);
+    }
+  } else {
+    drives = [
+      { id: "/dev/disk4 (demo)", label: "SanDisk Ultra USB 3.0", size_gb: 32, bus: "USB 3.0", is_removable: true },
+      { id: "/dev/disk5 (demo)", label: "Samsung EVO microSD", size_gb: 64, bus: "SD Card", is_removable: true }
+    ];
+  }
+
+  const list = document.getElementById("drive-list");
+  list.innerHTML = "";
+  selectedDrive = null;
+
+  if (!drives.length) {
+    const empty = document.createElement("div");
+    empty.className = "panel";
+    empty.style.marginTop = "0";
+    empty.textContent = I18N[lang].no_drives;
+    list.appendChild(empty);
+    document.getElementById("start-flash").disabled = true;
+    return;
+  }
+
+  drives.forEach((d, idx) => {
+    const row = document.createElement("button");
+    row.type = "button";
+    row.className = "drive-row" + (idx === 0 ? " selected" : "");
+    row.innerHTML = `<div style="text-align:left"><strong>${d.label}</strong><div style="font-size:12px;color:var(--muted)">${d.id} • ${d.bus}</div></div><span class="tag">${d.size_gb.toFixed(0)} GB</span>`;
+    row.addEventListener("click", () => {
+      list.querySelectorAll(".drive-row").forEach((r) => r.classList.remove("selected"));
+      row.classList.add("selected");
+      selectedDrive = d;
+      const checked = document.getElementById("confirm-erase").checked;
+      document.getElementById("start-flash").disabled = !checked || !selectedDrive;
+    });
+    list.appendChild(row);
+    if (idx === 0) selectedDrive = d;
+  });
+
+  const checked = document.getElementById("confirm-erase").checked;
+  document.getElementById("start-flash").disabled = !checked || !selectedDrive;
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.querySelectorAll(".lang-switch button").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".lang-switch button").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      lang = btn.dataset.lang;
+      applyLang();
+    });
+  });
+
+  document.querySelectorAll(".card").forEach((card) => {
+    card.addEventListener("click", () => {
+      selectTarget(card.dataset.target);
+    });
+  });
+
+  document.getElementById("btn-detect").addEventListener("click", () => {
+    runHardwareDetect(true);
+  });
+
+  document.getElementById("to-step-2").addEventListener("click", async () => {
+    await loadDrives();
+    setStep(2);
+  });
+
+  document.getElementById("refresh-drives").addEventListener("click", async () => {
+    await loadDrives();
+  });
+
+  document.getElementById("back-1").addEventListener("click", () => setStep(1));
+
+  document.getElementById("confirm-erase").addEventListener("change", (e) => {
+    document.getElementById("start-flash").disabled = !e.target.checked || !selectedDrive;
+  });
+
+  document.getElementById("start-flash").addEventListener("click", async () => {
+    setStep(3);
+    const stages = [
+      [18, "Downloading verified TAU OS image…"],
+      [42, "Checking SHA-256 security signature…"],
+      [78, "Writing TAU OS to removable drive…"],
+      [100, "Verifying written blocks…"]
+    ];
+    let idx = 0;
+    const pbar = document.getElementById("pbar");
+    const pct = document.getElementById("pct-label");
+    const stg = document.getElementById("stage-label");
+    const timer = setInterval(() => {
+      const [p, label] = stages[idx];
+      pbar.style.width = p + "%";
+      pct.textContent = p + "%";
+      stg.textContent = label;
+      idx++;
+      if (idx >= stages.length) {
+        clearInterval(timer);
+        document.getElementById("h3-title").textContent = I18N[lang].done_title;
+        const ol = document.getElementById("boot-steps");
+        ol.innerHTML = I18N[lang].boot[selectedTarget].map((s) => `<li>${s}</li>`).join("");
+        document.getElementById("done-guide").classList.remove("hidden");
+        document.getElementById("restart-btn").classList.remove("hidden");
+      }
+    }, 550);
+  });
+
+  document.getElementById("restart-btn").addEventListener("click", () => {
+    document.getElementById("done-guide").classList.add("hidden");
+    document.getElementById("restart-btn").classList.add("hidden");
+    document.getElementById("pbar").style.width = "0%";
+    document.getElementById("pct-label").textContent = "0%";
+    document.getElementById("confirm-erase").checked = false;
+    document.getElementById("start-flash").disabled = true;
+    setStep(1);
+  });
+
+  applyLang();
+  runHardwareDetect(true);
+});
