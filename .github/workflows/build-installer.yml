@@ -1,6 +1,11 @@
 name: Build TAU OS Installer Executables
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'installer/**'
+      - '.github/workflows/build-installer.yml'
   workflow_dispatch:
 
 jobs:
