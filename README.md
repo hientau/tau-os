@@ -26,7 +26,8 @@ Automated native builds are produced by [**Build TAU OS Installer Executables**]
   - **`x86_64` (`.iso`):** Old Intel/AMD PCs (e.g., Pentium Gold 4 GB laptops), Intel/AMD Chromebooks (with MrChromebox UEFI), and **2012–2017 Intel MacBooks** (Broadcom Wi-Fi firmware + `mbpfan` + Apple Fn/trackpad defaults baked in).
   - **`arm64` (`.img.xz`):** **Raspberry Pi 4 / 5 / 400** via Raspberry Pi `pi-gen`.
   - **OpenStack / KVM / Proxmox VirtIO (`.qcow2`):** Cloud desktop image with VirtIO drivers, `cloud-init`, QEMU Guest Agent, Xorg/LightDM, and `xrdp` ready out of the box (verified on OVHcloud `BHS5`).
-- **1-click Pure-Rust Craft App Suite (`tau-craft-apps`):** Optional installer for [PdfCraft](https://github.com/storytold/pdfcraft) *(Acrobat Pro replacement)*, [LightCraft](https://github.com/storytold/lightcraft) *(Adobe Lightroom replacement)*, [WordCraft](https://github.com/storytold/wordcraft), [PhotoCraft](https://github.com/storytold/photocraft), and [CraftVNC](https://github.com/hientau/CraftVNC) *(pure-Rust VNC + SSH tunnel client)*.
+- **1-click Pure-Rust Craft App Suite (`tau-craft-apps`):** Optional installer for [PdfCraft](https://github.com/storytold/pdfcraft) *(Acrobat Pro replacement)*, [LightCraft](https://github.com/storytold/lightcraft) *(Adobe Lightroom replacement)*, [WordCraft](https://github.com/storytold/wordcraft), and [PhotoCraft](https://github.com/storytold/photocraft).
+- **Optional 4-Cs AIOS & Windows Compatibility (TAU Full, 8 GB+ RAM):** Initialize a Markdown AI Operating System workspace (`tau-ctl aios init`) or install **Bottles + Steam/Valve Proton** via Flatpak (`tau-ctl windows install`), or pre-select them as checkboxes while building your USB key in `tau-installer` (`tau-firstboot.json`).
 - **Mainstream & scam-safe out of the box:** Quad9 malware-blocking DNS, Chromium **uBlock Origin Lite** policy, silent security updates (`unattended-upgrades`), Flatpak app store, and pinned web apps (Gmail, YouTube, Docs, Cloud/Web Gaming, Hien Labs).
 - **Multilingual ready:** English (`en_CA`/`en_US`), French (`fr_CA` Quebec), and Vietnamese (`vi_VN`) locales + input support.
 - **Simple / Senior Mode (`tau-simple-mode`):** One-command toggle for larger text, cleaner desktop, and locked taskbar so non-technical users cannot accidentally break the UI.
@@ -107,8 +108,8 @@ TAU OS includes a dedicated **VirtIO + `cloud-init` + QEMU Guest Agent + LightDM
    sudo passwd tau
    ```
 3. Connect securely to your TAU OS desktop without exposing public RDP/VNC ports:
-   - **With [CraftVNC](https://github.com/hientau/CraftVNC) (built-in SSH tunnel):** start `vncserver :1 -geometry 1920x1080 -depth 24 -localhost yes` on the VM, then open CraftVNC and select the **TAU OS Cloud VM (SSH Tunnel)** preset.
-   - **With Remote Desktop (`xrdp`):** open `ssh -L 13389:127.0.0.1:3389 tau@<your-instance-public-ip>` (or use Tailscale) and connect Windows Remote Desktop / macOS Windows App to **`localhost:13389`**.
+   - **With Microsoft Remote Desktop (`xrdp`, recommended):** open `ssh -N -L 13389:127.0.0.1:3389 tau@<your-instance-public-ip>` (or connect over Tailscale) and open Windows Remote Desktop (`mstsc`) or macOS **Windows App** to **`127.0.0.1:13389`**.
+   - **With Browser Remote Desktop (`noVNC`, optional):** run `sudo apt install -y novnc websockify` and forward port `6080` over SSH or `tailscale serve` to connect from any browser tab with zero client install.
 
 ## Run on Windows 11 ARM64 (Samsung Galaxy Book / Snapdragon) & Apple Silicon Macs
 Because Snapdragon laptops lack upstream bare-metal Linux drivers, TAU OS provides a native **ARM64 VM target** (`.github/workflows/build-arm64-vm.yml` / `./build/build-arm64-vm.sh`) that runs at near-native ARM64 speed with zero cloud bill:
@@ -117,6 +118,6 @@ Because Snapdragon laptops lack upstream bare-metal Linux drivers, TAU OS provid
 
 ## Known Hardware Caveats
 - **Intel / AMD (`x86_64`) Chromebooks:** Supported after enabling Developer Mode and flashing MrChromebox open-source UEFI firmware (some models need `chromebook-linux-audio` for internal speakers).
-- **Windows-on-ARM laptops (e.g., Samsung Galaxy Book Snapdragon) & ARM Chromebooks:** Bare-metal USB boot is not supported due to per-board proprietary device-tree blobs (DTBs) and firmware; use the **TAU ARM64 VM (`.vhdx` in Hyper-V)** or connect to a TAU OS cloud VM with **[CraftVNC](https://github.com/hientau/CraftVNC)** instead.
+- **Windows-on-ARM laptops (e.g., Samsung Galaxy Book Snapdragon) & ARM Chromebooks:** Bare-metal USB boot is not supported due to per-board proprietary device-tree blobs (DTBs) and firmware; use the **TAU ARM64 VM (`.vhdx` in Hyper-V)** or connect to a TAU OS cloud VM using built-in **Windows Remote Desktop (`mstsc`)** instead.
 - **2018–2020 Intel MacBooks with Apple T2 chip** need the `t2linux` patched kernel for internal keyboard/trackpad/SSD/audio (planned as a separate variant after v1).
 - **Locked devices** (PS4/PS5, iPhones, locked Android tablets) cannot boot custom OS images.

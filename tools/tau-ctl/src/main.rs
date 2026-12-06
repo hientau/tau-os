@@ -14,6 +14,7 @@ pub struct HardwareProfile {
 pub enum TauEdition {
     PcLite,
     PcCore,
+    PcFull,
     IntelMac,
     RpiArm64,
 }
@@ -23,6 +24,7 @@ impl TauEdition {
         match self {
             TauEdition::PcLite => "pc-lite",
             TauEdition::PcCore => "pc-core",
+            TauEdition::PcFull => "pc-full",
             TauEdition::IntelMac => "intel-mac",
             TauEdition::RpiArm64 => "rpi-arm64",
         }
@@ -31,7 +33,8 @@ impl TauEdition {
     pub fn display_name(&self) -> &'static str {
         match self {
             TauEdition::PcLite => "TAU OS Lite (2 GB RAM / ultra-light)",
-            TauEdition::PcCore => "TAU OS Core (4 GB+ Windows PC)",
+            TauEdition::PcCore => "TAU OS Core (4-7 GB RAM Windows PC)",
+            TauEdition::PcFull => "TAU OS Full (8 GB+ RAM / AIOS & Windows Apps)",
             TauEdition::IntelMac => "TAU OS Mac Edition (Intel MacBook 2012-2017)",
             TauEdition::RpiArm64 => "TAU OS Pi (Raspberry Pi arm64)",
         }
@@ -48,6 +51,9 @@ pub fn recommend_edition(hw: &HardwareProfile) -> TauEdition {
     }
     if hw.ram_mb > 0 && hw.ram_mb <= 2600 {
         return TauEdition::PcLite;
+    }
+    if hw.ram_mb >= 7500 {
+        return TauEdition::PcFull;
     }
     TauEdition::PcCore
 }
@@ -132,12 +138,23 @@ fn cmd_doctor() -> ExitCode {
             "not detected in /etc/resolv.conf"
         }
     );
+    let vulkan_ready = fs::read_dir("/usr/share/vulkan/icd.d")
+        .map(|mut d| d.next().is_some())
+        .unwrap_or(false);
     println!(
         "Android APK : {}",
         if waydroid_installed {
             "Waydroid installed (on-demand)"
         } else {
             "not installed (optional: tau-ctl android install)"
+        }
+    );
+    println!(
+        "Vulkan/Wine : {}",
+        if vulkan_ready {
+            "Vulkan ICD detected (Proton/DXVK ready via tau-ctl windows install)"
+        } else {
+            "no Vulkan ICD detected (light Windows apps via Bottles/WineD3D)"
         }
     );
     ExitCode::SUCCESS
@@ -350,17 +367,32 @@ fn cmd_theme(arg: Option<&str>) -> ExitCode {
     run_xfconf("xsettings", "/Net/IconThemeName", "string", theme.icon_theme());
     run_xfconf("xfce4-panel", "/panels/dark-mode", "bool", theme.dark_panel());
     run_xfconf("xfce4-panel", "/panels/panel-1/position", "string", theme.panel_position());
-    run_xfconf(
-        "xfce4-desktop",
-        "/backdrop/screen0/monitor0/workspace0/last-image",
-        "string",
-        theme.wallpaper(),
-    );
+    for monitor in [
+        "monitor0",
+        "monitorrdp0",
+        "monitorVNC-0",
+        "monitorVirtual-1",
+        "monitorVirtual1",
+    ] {
+        run_xfconf(
+            "xfce4-desktop",
+            &format!("/backdrop/screen0/{monitor}/workspace0/last-image"),
+            "string",
+            theme.wallpaper(),
+        );
+        run_xfconf(
+            "xfce4-desktop",
+            &format!("/backdrop/screen0/{monitor}/workspace0/image-style"),
+            "int",
+            "5",
+        );
+    }
 
     if let Some(parent) = Path::new(&flag_path).parent() {
         let _ = fs::create_dir_all(parent);
     }
     let _ = fs::write(&flag_path, format!("{}\n", theme.id()));
+    let _ = Command::new("/usr/local/bin/tau-apply-wallpaper").status();
     println!(
         "[TAU OS] Skin switched to '{}' (GTK: {}, Wallpaper: {}).",
         theme.id(),
@@ -370,15 +402,51 @@ fn cmd_theme(arg: Option<&str>) -> ExitCode {
     ExitCode::SUCCESS
 }
 
+fn cmd_aios(args: &[String]) -> ExitCode {
+    if args.first().map(|s| s.as_str()) != Some("init") {
+        eprintln!("Usage: tau-ctl aios init [target-dir]");
+        return ExitCode::FAILURE;
+    }
+    let mut cmd = Command::new("/usr/local/bin/tau-aios-setup");
+    if let Some(dir) = args.get(1) {
+        cmd.arg(dir);
+    }
+    match cmd.status() {
+        Ok(s) if s.success() => ExitCode::SUCCESS,
+        Ok(_) => ExitCode::FAILURE,
+        Err(e) => {
+            eprintln!("Could not run /usr/local/bin/tau-aios-setup: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
+fn cmd_windows(args: &[String]) -> ExitCode {
+    if args.first().map(|s| s.as_str()) != Some("install") {
+        eprintln!("Usage: tau-ctl windows install");
+        return ExitCode::FAILURE;
+    }
+    match Command::new("/usr/local/bin/tau-windows-setup").status() {
+        Ok(s) if s.success() => ExitCode::SUCCESS,
+        Ok(_) => ExitCode::FAILURE,
+        Err(e) => {
+            eprintln!("Could not run /usr/local/bin/tau-windows-setup: {e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn print_usage() {
     println!("TAU OS Control Utility (tau-ctl 0.1.0 — Rust)");
     println!("When you think your device is obsolete, we revive it.\n");
     println!("Commands:");
     println!("  tau-ctl detect                     Detect hardware and recommend TAU edition");
-    println!("  tau-ctl doctor                     Check RAM, zRAM, Quad9 DNS, and Android helper");
+    println!("  tau-ctl doctor                     Check RAM, zRAM, Quad9 DNS, Vulkan, and Android helper");
     println!("  tau-ctl install <easy|pro>         Launch Easy (guided) or Pro (manual partition) installer");
     println!("  tau-ctl theme <classic|win311|modern|status>  Switch desktop skin");
     println!("  tau-ctl simple-mode <on|off|status> Toggle Simple / Senior Mode");
+    println!("  tau-ctl aios init [dir]            Initialize 4-Cs AIOS workspace in ~/AIOS");
+    println!("  tau-ctl windows install            Install Bottles + Steam/Proton (x86_64, 8 GB+ RAM)");
     println!("  tau-ctl android <install|launch|install-apk|stop>  Optional Waydroid .apk helper");
 }
 
@@ -390,6 +458,8 @@ fn main() -> ExitCode {
         Some("install") => cmd_install(args.get(1).map(|s| s.as_str())),
         Some("theme") => cmd_theme(args.get(1).map(|s| s.as_str())),
         Some("simple-mode") => cmd_simple_mode(args.get(1).map(|s| s.as_str())),
+        Some("aios") => cmd_aios(&args[1..]),
+        Some("windows") => cmd_windows(&args[1..]),
         Some("android") => cmd_android(&args[1..]),
         Some("--help") | Some("-h") | None => {
             print_usage();
@@ -425,6 +495,16 @@ mod tests {
             is_apple_mac: false,
         };
         assert_eq!(recommend_edition(&hw), TauEdition::PcCore);
+    }
+
+    #[test]
+    fn recommends_full_for_8gb_pc() {
+        let hw = HardwareProfile {
+            arch: "x86_64".into(),
+            ram_mb: 8192,
+            is_apple_mac: false,
+        };
+        assert_eq!(recommend_edition(&hw), TauEdition::PcFull);
     }
 
     #[test]

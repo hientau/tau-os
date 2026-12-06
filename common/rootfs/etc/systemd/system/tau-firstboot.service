@@ -1,0 +1,13 @@
+[Unit]
+Description=TAU OS First-Boot Customization Runner
+After=network-online.target local-fs.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/tau-os/firstboot.done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/tau-firstboot
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

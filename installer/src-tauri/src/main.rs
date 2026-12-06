@@ -28,12 +28,25 @@ pub struct HostSuggestion {
     pub reason: String,
 }
 
+#[derive(Debug, Serialize, Deserialize, Clone, Default)]
+pub struct FirstBootOptions {
+    pub simple_mode: bool,
+    pub aios: bool,
+    pub windows_proton: bool,
+    pub rdp: bool,
+    pub novnc: bool,
+    pub waydroid: bool,
+    pub skin: String,
+    pub language: String,
+}
+
 #[derive(Debug, Serialize, Deserialize, Clone)]
 pub struct FlashPlan {
     pub target: String,
     pub drive_id: String,
     pub status: String,
     pub message: String,
+    pub firstboot_json: String,
 }
 
 /// Pure recommendation logic (unit-tested across all device classes).
@@ -45,15 +58,15 @@ fn recommend_for_hardware(
 ) -> (String, String, bool, String) {
     if os == "windows" && arch == "aarch64" {
         return (
-            "old-pc".to_string(),
-            "TAU ARM64 VM (Hyper-V .vhdx) or TAU Cloud VM (CraftVNC)".to_string(),
+            "pc-full".to_string(),
+            "TAU ARM64 VM (Hyper-V .vhdx) or TAU Cloud VM (Remote Desktop)".to_string(),
             false,
-            "Windows on ARM (Snapdragon) detected — bare-metal TAU OS isn't supported on Snapdragon yet. Run the native TAU ARM64 VM (.vhdx) in Hyper-V or connect to a TAU Cloud VM via CraftVNC — or pick any card below to create a USB/SD drive for another PC, Intel Mac, or Raspberry Pi.".to_string(),
+            "Windows on ARM (Snapdragon) detected — bare-metal TAU OS isn't supported on Snapdragon yet. Run the native TAU ARM64 VM (.vhdx) in Hyper-V or connect to a TAU Cloud VM with Windows Remote Desktop (mstsc) — or pick any card below to build a USB/SD drive for another PC, Intel Mac, or Raspberry Pi.".to_string(),
         );
     }
     if os == "macos" && arch == "aarch64" {
         return (
-            "old-pc".to_string(),
+            "pc-full".to_string(),
             "TAU ARM64 VM (UTM .qcow2) — or USB creator for other devices".to_string(),
             false,
             "Apple Silicon Mac detected — run TAU ARM64 VM (.qcow2) natively in UTM, or pick an older PC, Intel MacBook, or Raspberry Pi below to create a bootable USB/SD drive.".to_string(),
@@ -83,6 +96,14 @@ fn recommend_for_hardware(
             format!("{ram_gb} GB RAM x86_64 PC detected — matched TAU Lite (260 MB idle, 150% zRAM)."),
         );
     }
+    if ram_gb >= 8 {
+        return (
+            "pc-full".to_string(),
+            "TAU Full — AIOS & Power PC (8 GB+ RAM)".to_string(),
+            true,
+            format!("{ram_gb} GB RAM x86_64 PC detected — matched TAU Full (AIOS workspace + optional Windows/Proton & Remote Desktop)."),
+        );
+    }
     let ram_note = if ram_gb > 0 {
         format!("{ram_gb} GB RAM ")
     } else {
@@ -90,9 +111,9 @@ fn recommend_for_hardware(
     };
     (
         "old-pc".to_string(),
-        "TAU Core — Old Windows PC".to_string(),
+        "TAU Core — Old Windows PC (4–7 GB RAM)".to_string(),
         true,
-        format!("{ram_note}x86_64 PC detected — matched TAU Core (full lightweight desktop)."),
+        format!("{ram_note}x86_64 PC detected — matched TAU Core (fast lightweight desktop)."),
     )
 }
 
@@ -309,9 +330,25 @@ fn verify_sha256(path: String, expected_hex: String) -> Result<bool, String> {
     Ok(actual.eq_ignore_ascii_case(expected_hex.trim()))
 }
 
+fn build_firstboot_json(options: Option<FirstBootOptions>) -> String {
+    let mut opts = options.unwrap_or_default();
+    if opts.skin.trim().is_empty() {
+        opts.skin = "modern".into();
+    }
+    if opts.language.trim().is_empty() {
+        opts.language = "en".into();
+    }
+    serde_json::to_string_pretty(&opts).unwrap_or_else(|_| "{}".into())
+}
+
 /// Safety-checked flash entry point. Refuses any drive not in the current removable list.
 #[tauri::command]
-fn prepare_flash(target: String, drive_id: String, confirm_erase: bool) -> Result<FlashPlan, String> {
+fn prepare_flash(
+    target: String,
+    drive_id: String,
+    confirm_erase: bool,
+    options: Option<FirstBootOptions>,
+) -> Result<FlashPlan, String> {
     if !confirm_erase {
         return Err("User must explicitly confirm erasing the selected removable drive.".into());
     }
@@ -322,12 +359,14 @@ fn prepare_flash(target: String, drive_id: String, confirm_erase: bool) -> Resul
             drive_id
         ));
     }
-    // v0.1: Returns a verified plan; privileged block writer (UAC / pkexec / diskutil) plugs in once release ISO URLs are published.
+    let firstboot_json = build_firstboot_json(options);
+    // v0.1: Returns a verified plan + tau-firstboot.json payload; privileged block writer plugs in once release ISO URLs are published.
     Ok(FlashPlan {
         target,
         drive_id,
         status: "verified_ready".into(),
-        message: "Removable drive safety check passed. Ready to stream verified TAU OS image once release URL is configured.".into(),
+        message: "Removable drive safety check passed. Ready to stream verified TAU OS image and write tau-firstboot.json.".into(),
+        firstboot_json,
     })
 }
 
@@ -349,35 +388,50 @@ mod tests {
 
     #[test]
     fn refuses_flash_without_explicit_erase_confirmation() {
-        let res = prepare_flash("pc-core".into(), "/dev/disk4".into(), false);
+        let res = prepare_flash("pc-core".into(), "/dev/disk4".into(), false, None);
         assert!(res.is_err());
         assert!(res.unwrap_err().contains("explicitly confirm"));
     }
 
     #[test]
     fn refuses_internal_system_disk_id() {
-        let res = prepare_flash("pc-core".into(), "/dev/disk0".into(), true);
+        let res = prepare_flash("pc-core".into(), "/dev/disk0".into(), true, None);
         assert!(res.is_err());
     }
 
     #[test]
     fn detects_valid_target_id() {
         let suggestion = detect_host();
-        assert!(["old-pc", "pc-lite", "intel-mac", "rpi-arm64"]
+        assert!(["pc-full", "old-pc", "pc-lite", "intel-mac", "rpi-arm64"]
             .contains(&suggestion.recommended_target.as_str()));
     }
 
     #[test]
     fn recommends_correctly_across_hardware_classes() {
         assert_eq!(recommend_for_hardware("windows", "x86_64", 2, "Netbook").0, "pc-lite");
-        assert_eq!(recommend_for_hardware("windows", "x86_64", 8, "ThinkPad").0, "old-pc");
+        assert_eq!(recommend_for_hardware("windows", "x86_64", 4, "Old Laptop").0, "old-pc");
+        assert_eq!(recommend_for_hardware("windows", "x86_64", 8, "ThinkPad").0, "pc-full");
         assert_eq!(recommend_for_hardware("macos", "x86_64", 8, "MacBookAir7,2").0, "intel-mac");
         assert_eq!(recommend_for_hardware("linux", "aarch64", 4, "Raspberry Pi 4").0, "rpi-arm64");
         let (target, label, bare_metal, note) =
             recommend_for_hardware("windows", "aarch64", 8, "Samsung Galaxy Book");
-        assert_eq!(target, "old-pc");
-        assert!(label.contains("CraftVNC"));
+        assert_eq!(target, "pc-full");
+        assert!(label.contains("Remote Desktop"));
         assert!(!bare_metal);
         assert!(note.contains("Snapdragon"));
+    }
+
+    #[test]
+    fn builds_valid_firstboot_json_with_defaults() {
+        let raw = build_firstboot_json(Some(FirstBootOptions {
+            aios: true,
+            rdp: true,
+            ..Default::default()
+        }));
+        let parsed: serde_json::Value = serde_json::from_str(&raw).unwrap();
+        assert_eq!(parsed["aios"], true);
+        assert_eq!(parsed["rdp"], true);
+        assert_eq!(parsed["skin"], "modern");
+        assert_eq!(parsed["language"], "en");
     }
 }

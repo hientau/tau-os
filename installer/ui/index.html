@@ -356,6 +356,19 @@
     </div>
 
     <div class="grid">
+      <button type="button" class="card" data-target="pc-full" aria-pressed="false">
+        <div class="badge-stack">
+          <span class="badge match-pill hidden" data-i18n="best_match">★ Best match for this PC</span>
+          <span class="selected-pill hidden">✓ Selected</span>
+        </div>
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3 7h7l-5.5 4.2L18.5 21 12 16.8 5.5 21l2-7.8L2 9h7z"/></svg>
+        </div>
+        <h3 data-i18n="full_title">TAU Full — AIOS &amp; Power PC (8 GB+ RAM)</h3>
+        <p data-i18n="full_desc">Modern PCs &amp; laptops with 8 GB+ RAM. Includes 4-Cs AIOS starter, Remote Desktop &amp; optional Windows/Proton.</p>
+        <div class="tag-row"><span class="tag">x86_64</span><span class="tag">8 GB+ RAM</span><span class="tag">AIOS + Proton</span></div>
+      </button>
+
       <button type="button" class="card selected" data-target="old-pc" aria-pressed="true">
         <div class="badge-stack">
           <span class="badge match-pill hidden" data-i18n="best_match">★ Best match for this PC</span>
@@ -366,7 +379,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg>
         </div>
         <h3 data-i18n="pc_title">TAU Core — Old Windows PC</h3>
-        <p data-i18n="pc_desc">Pentium, Celeron, Core i3/i5/i7 laptops &amp; desktops with 4–8 GB RAM.</p>
+        <p data-i18n="pc_desc">Pentium, Celeron, Core i3/i5/i7 laptops &amp; desktops with 4–7 GB RAM.</p>
         <div class="tag-row"><span class="tag">x86_64</span><span class="tag">~1.4 GB</span><span class="tag">400 MB idle</span></div>
       </button>
 
@@ -411,7 +424,24 @@
     </div>
 
     <div class="panel">
+      <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px" data-i18n="custom_heading">Customize USB First-Boot Options (writes tau-firstboot.json)</div>
       <label class="check-row" style="margin-top:0">
+        <input type="checkbox" id="opt-aios" />
+        <span data-i18n="aios_opt"><strong>AIOS Starter Workspace</strong> — 4-Cs Markdown workspace, <code>/onboard</code>, <code>/audit</code> &amp; Wiki (recommended on 8 GB+ RAM).</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="opt-windows" />
+        <span data-i18n="win_opt"><strong>Windows Apps &amp; Gaming (Bottles + Proton)</strong> — installs Bottles, Steam &amp; ProtonUp-Qt via Flatpak on x86_64 (8 GB+ RAM).</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="opt-rdp" />
+        <span data-i18n="rdp_opt"><strong>Microsoft Remote Desktop (xrdp)</strong> — localhost-safe RDP server for Windows <code>mstsc</code> / Mac Windows App.</span>
+      </label>
+      <label class="check-row">
+        <input type="checkbox" id="opt-novnc" />
+        <span data-i18n="novnc_opt"><strong>Browser Remote Desktop (noVNC)</strong> — connect from any web browser tab without installing a client.</span>
+      </label>
+      <label class="check-row">
         <input type="checkbox" id="opt-simple" />
         <span data-i18n="simple_opt"><strong>Simple / Senior Mode by default</strong> — larger text, locked dock, scam-blocking browser.</span>
       </label>
@@ -419,6 +449,14 @@
         <input type="checkbox" id="opt-apk" />
         <span data-i18n="apk_opt"><strong>Include Android APK helper (Waydroid)</strong> — optional 1-click installer for Android apps (off at boot to save RAM).</span>
       </label>
+      <div style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px">
+        <label for="opt-skin" style="color:var(--muted);font-weight:600" data-i18n="skin_label">Default Desktop Skin:</label>
+        <select id="opt-skin" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:13px">
+          <option value="modern">TAU Modern (τ Wave)</option>
+          <option value="classic">TAU Classic II (Platinum)</option>
+          <option value="win311">TAU Win 3.11 (Teal)</option>
+        </select>
+      </div>
     </div>
 
     <div class="actions">

@@ -1,34 +1,65 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
   <defs>
-    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#09131c"/>
-      <stop offset="55%" stop-color="#0d1f2d"/>
-      <stop offset="100%" stop-color="#0b2c35"/>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#050b12"/>
+      <stop offset="48%" stop-color="#0a1926"/>
+      <stop offset="100%" stop-color="#08242e"/>
     </linearGradient>
-    <radialGradient id="glow1" cx="78%" cy="24%" r="48%">
-      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.22"/>
+    <radialGradient id="aurora1" cx="76%" cy="22%" r="52%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.30"/>
+      <stop offset="50%" stop-color="#14b8a6" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0a1926" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aurora2" cx="22%" cy="80%" r="50%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.24"/>
+      <stop offset="55%" stop-color="#0284c7" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#050b12" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="centerGlow" cx="50%" cy="46%" r="28%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.16"/>
       <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="glow2" cx="20%" cy="82%" r="45%">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.18"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="wave1" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.16"/>
-      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.06"/>
+    <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#2dd4bf" stop-opacity="0.22"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.06"/>
     </linearGradient>
-    <linearGradient id="wave2" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.12"/>
-      <stop offset="100%" stop-color="#2dd4bf" stop-opacity="0.04"/>
+    <linearGradient id="wave2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.16"/>
+      <stop offset="50%" stop-color="#2dd4bf" stop-opacity="0.10"/>
+      <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.05"/>
+    </linearGradient>
+    <linearGradient id="waveStroke" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#5eead4" stop-opacity="0.0"/>
+      <stop offset="30%" stop-color="#5eead4" stop-opacity="0.45"/>
+      <stop offset="70%" stop-color="#38bdf8" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.0"/>
+    </linearGradient>
+    <linearGradient id="emblemGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#5eead4"/>
+      <stop offset="100%" stop-color="#38bdf8"/>
     </linearGradient>
   </defs>
+
   <rect width="1920" height="1080" fill="url(#bg)"/>
-  <rect width="1920" height="1080" fill="url(#glow1)"/>
-  <rect width="1920" height="1080" fill="url(#glow2)"/>
-  <path d="M0 740 C 420 620, 760 880, 1240 730 C 1540 640, 1740 700, 1920 650 L 1920 1080 L 0 1080 Z" fill="url(#wave1)"/>
-  <path d="M0 840 C 460 760, 920 960, 1420 820 C 1660 755, 1800 790, 1920 760 L 1920 1080 L 0 1080 Z" fill="url(#wave2)"/>
-  <g opacity="0.14" transform="translate(960 490)" text-anchor="middle" font-family="Inter, sans-serif">
-    <text y="0" font-size="140" font-weight="800" fill="#eef4f8" letter-spacing="-4">τ</text>
-    <text y="52" font-size="22" font-weight="600" fill="#9bd6d0" letter-spacing="8">TAU OS</text>
+  <rect width="1920" height="1080" fill="url(#aurora1)"/>
+  <rect width="1920" height="1080" fill="url(#aurora2)"/>
+  <rect width="1920" height="1080" fill="url(#centerGlow)"/>
+
+  <!-- Layered aurora horizon ribbons -->
+  <path d="M0 730 C 380 600, 760 850, 1240 700 C 1540 605, 1740 675, 1920 620 L 1920 1080 L 0 1080 Z" fill="url(#wave1)"/>
+  <path d="M0 730 C 380 600, 760 850, 1240 700 C 1540 605, 1740 675, 1920 620" fill="none" stroke="url(#waveStroke)" stroke-width="2"/>
+  <path d="M0 835 C 460 740, 920 945, 1420 805 C 1660 740, 1800 785, 1920 745 L 1920 1080 L 0 1080 Z" fill="url(#wave2)"/>
+  <path d="M0 835 C 460 740, 920 945, 1420 805 C 1660 740, 1800 785, 1920 745" fill="none" stroke="url(#waveStroke)" stroke-width="1.5" opacity="0.7"/>
+
+  <!-- Geometric glass τ mark (font-independent so it renders identically everywhere) -->
+  <g transform="translate(960 460)">
+    <rect x="-64" y="-64" width="128" height="128" rx="30" fill="#0d1f2d" fill-opacity="0.55" stroke="url(#emblemGrad)" stroke-opacity="0.42" stroke-width="2"/>
+    <path d="M-34 -24 L34 -24 L34 -10 L8 -10 L8 22 C8 27 11 29 17 29 L22 29 L22 41 L12 41 C-1 41 -8 34 -8 21 L-8 -10 L-34 -10 Z" fill="url(#emblemGrad)" opacity="0.92"/>
+  </g>
+
+  <g transform="translate(960 568)" text-anchor="middle" font-family="Inter, DejaVu Sans, Liberation Sans, sans-serif">
+    <text y="0" font-size="24" font-weight="700" fill="#e2f3f5" fill-opacity="0.72" letter-spacing="12">TAU OS</text>
+    <text y="28" font-size="13" font-weight="500" fill="#8fd8d0" fill-opacity="0.48" letter-spacing="4">TURN ANYTHING USABLE</text>
   </g>
 </svg>

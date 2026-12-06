@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Apply the active TAU OS wallpaper across every detected XFCE monitor (RDP, VNC, VirtIO, HDMI, eDP, etc.).
+set -euo pipefail
+
+if ! command -v xfconf-query >/dev/null 2>&1; then
+  exit 0
+fi
+
+THEME="modern"
+if [[ -f "${HOME}/.config/tau-os/theme" ]]; then
+  THEME="$(tr -d '[:space:]' < "${HOME}/.config/tau-os/theme")"
+fi
+
+case "${THEME}" in
+  classic) WALLPAPER="/usr/share/backgrounds/tau-os/tau-classic-dither.svg" ;;
+  win311)  WALLPAPER="/usr/share/backgrounds/tau-os/tau-win311-teal.svg" ;;
+  *)       WALLPAPER="/usr/share/backgrounds/tau-os/tau-wave.svg" ;;
+esac
+
+if [[ ! -f "${WALLPAPER}" ]]; then
+  exit 0
+fi
+
+apply_prop() {
+  local base="$1"
+  xfconf-query -c xfce4-desktop -p "${base}/last-image" -n -t string -s "${WALLPAPER}" >/dev/null 2>&1 || true
+  xfconf-query -c xfce4-desktop -p "${base}/image-style" -n -t int -s 5 >/dev/null 2>&1 || true
+}
+
+# 1. Update every existing monitor property in xfconf
+while IFS= read -r prop; do
+  [[ -n "${prop}" ]] || continue
+  base="${prop%/last-image}"
+  apply_prop "${base}"
+done < <(xfconf-query -c xfce4-desktop -l 2>/dev/null | grep '/last-image$' || true)
+
+# 2. Also apply to every currently connected XRandR output name
+if command -v xrandr >/dev/null 2>&1; then
+  while IFS= read -r mon; do
+    [[ -n "${mon}" ]] || continue
+    apply_prop "/backdrop/screen0/monitor${mon}/workspace0"
+  done < <(xrandr --listmonitors 2>/dev/null | awk 'NR>1 {print $NF}' || true)
+fi
+
+# 3. Ensure default fallback monitor0 is always synced
+apply_prop "/backdrop/screen0/monitor0/workspace0"

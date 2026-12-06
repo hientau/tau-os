@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=TAU OS Wallpaper Sync
+Comment=Apply active TAU OS wallpaper across all detected monitors
+Exec=/usr/local/bin/tau-apply-wallpaper
+OnlyShowIn=XFCE;
+X-GNOME-Autostart-enabled=true
+NoDisplay=true

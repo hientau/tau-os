@@ -19,9 +19,16 @@ if [[ -f /boot/grub/grub.cfg ]] && grep -qE 'root=/dev/(mapper/)?loop' /boot/gru
   fi
 fi
 
-echo "[TAU OS OpenStack] Configuring XFCE session for LightDM and xrdp..."
-echo "startxfce4" > /etc/skel/.xsession
+echo "[TAU OS OpenStack] Configuring XFCE session for LightDM and localhost-only xrdp..."
+cat >/etc/skel/.xsession <<'EOF'
+unset DBUS_SESSION_BUS_ADDRESS
+unset XDG_RUNTIME_DIR
+exec startxfce4
+EOF
 chmod 644 /etc/skel/.xsession
+if [[ -f /etc/xrdp/xrdp.ini ]]; then
+  sed -i -E 's|^port=3389$|port=tcp://127.0.0.1:3389|' /etc/xrdp/xrdp.ini
+fi
 if getent passwd xrdp >/dev/null 2>&1 && getent group ssl-cert >/dev/null 2>&1; then
   usermod -aG ssl-cert xrdp || true
 fi

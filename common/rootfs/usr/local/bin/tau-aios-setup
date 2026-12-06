@@ -1,0 +1,100 @@
+#!/usr/bin/env bash
+# Initialize a lightweight 4-Cs AIOS (AI Operating System) Markdown workspace in ~/AIOS.
+# Works with OpenBot, Claude Code, Gemini CLI, and Obsidian — zero heavy RAG infra required.
+set -euo pipefail
+
+TARGET_DIR="${1:-${HOME}/AIOS}"
+mkdir -p "${TARGET_DIR}/skills" "${TARGET_DIR}/wiki" "${TARGET_DIR}/routines"
+
+write_if_missing() {
+  local path="$1"
+  if [[ -f "${path}" ]]; then
+    return 0
+  fi
+  cat > "${path}"
+}
+
+write_if_missing "${TARGET_DIR}/README.md" <<'EOF'
+# My TAU AIOS (4 Cs Workspace)
+
+A plain-Markdown AI Operating System workspace designed for TAU OS Full & Cloud VMs.
+
+1. **Context (`CONTEXT.md`)** — Who you are, your goals, voice, rules, and constraints.
+2. **Connections (`CONNECTIONS.md`)** — Your 7 data buckets (Revenue, Customers, Calendar, Comms, Tasks, Meetings, Knowledge) and CLI/API tools.
+3. **Capabilities (`skills/`)** — Reusable Markdown recipes (`onboard.md`, `audit.md`, `daily-loop.md`, plus your own).
+4. **Cadence (`routines/`)** — Scheduled checks and your morning daily-plan loop.
+5. **Knowledge Wiki (`wiki/INDEX.md`)** — Interlinked Markdown notes (compatible with Obsidian).
+EOF
+
+write_if_missing "${TARGET_DIR}/CONTEXT.md" <<'EOF'
+# Context
+
+- **Owner:** (your name)
+- **Primary Goals:** (top 3 priorities this quarter)
+- **Languages & Tone:** (e.g. concise English / French / Vietnamese)
+- **Approval Guardrails:** Never send external messages, spend money, delete data, or deploy without explicit approval.
+EOF
+
+write_if_missing "${TARGET_DIR}/CONNECTIONS.md" <<'EOF'
+# Connections (7 Core Data Buckets)
+
+Map where your real data lives before wiring CLI tools or API keys (keep secrets in a vault/env, never in this file):
+
+| Bucket | Tool / Source | Access Method (CLI / MCP / API) | Status |
+|---|---|---|---|
+| Revenue | | | Planned |
+| Customers | | | Planned |
+| Calendar | | | Planned |
+| Comms | | | Planned |
+| Tasks | | | Planned |
+| Meetings | | | Planned |
+| Knowledge | `wiki/INDEX.md` | Local Markdown | Ready |
+EOF
+
+write_if_missing "${TARGET_DIR}/wiki/INDEX.md" <<'EOF'
+# Knowledge Wiki Index
+
+Keep project notes, meeting summaries, and playbooks as interlinked Markdown files here so your agent finds exact context in one read.
+
+- [[../CONTEXT.md]] — Owner profile & guardrails
+- [[../CONNECTIONS.md]] — Tool & data map
+EOF
+
+write_if_missing "${TARGET_DIR}/skills/onboard.md" <<'EOF'
+# Skill: Onboard AIOS
+
+- **Trigger:** "Onboard my AIOS" / "Set up my AIOS"
+- **Goal:** Interview the owner for 5 minutes and populate `CONTEXT.md`, `CONNECTIONS.md`, and their first 3 skills.
+- **Process:**
+  1. Ask for role, top 3 goals, preferred languages, and approval guardrails; update `CONTEXT.md`.
+  2. Walk through the 7 data buckets (Revenue, Customers, Calendar, Comms, Tasks, Meetings, Knowledge); update `CONNECTIONS.md`.
+  3. Suggest the top 3 recurring tasks to turn into skills under `skills/`.
+- **Rules:** Never write API keys, tokens, or passwords into Markdown files.
+EOF
+
+write_if_missing "${TARGET_DIR}/skills/audit.md" <<'EOF'
+# Skill: Audit AIOS (4 Cs Health Check)
+
+- **Trigger:** "/audit" / "Audit my AIOS"
+- **Goal:** Score Context, Connections, Capabilities, and Cadence and return the top 3 concrete upgrades to make next.
+- **Process:**
+  1. Check `CONTEXT.md` for missing goals or stale priorities.
+  2. Check `CONNECTIONS.md` for unconnected Tier-1 buckets.
+  3. Review `skills/` and `routines/` for repeated manual work not yet scripted.
+  4. Check `wiki/INDEX.md` for orphan or outdated notes.
+- **Output:** Short 4-Cs scorecard + prioritized 3-step action plan.
+EOF
+
+write_if_missing "${TARGET_DIR}/skills/daily-loop.md" <<'EOF'
+# Skill: Morning Daily Loop
+
+- **Trigger:** "Help me plan my day"
+- **Goal:** Pull priorities from connected calendars, tasks, and messages into one focused daily brief.
+- **Process:**
+  1. Read `CONTEXT.md` and `CONNECTIONS.md`.
+  2. Check open tasks, upcoming meetings, and urgent messages from connected sources.
+  3. Return Top 3 Must-Dos, blockers needing approval, and one suggested automation if a pattern repeats.
+EOF
+
+echo "[TAU OS] AIOS workspace initialized at ${TARGET_DIR}"
+echo "[TAU OS] Open ${TARGET_DIR} in OpenBot, Claude Code, Gemini CLI, or Obsidian to start."

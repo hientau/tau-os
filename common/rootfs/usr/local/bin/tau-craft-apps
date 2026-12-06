@@ -1,17 +1,16 @@
 #!/usr/bin/env bash
-# TAU OS 1-click installer for pure-Rust Craft Apps:
-#   - PdfCraft   (storytold/pdfcraft   — Acrobat Pro replacement, Apache-2.0)
-#   - LightCraft (storytold/lightcraft — Adobe Lightroom replacement, Apache-2.0)
-#   - WordCraft  (storytold/wordcraft  — Word processor, Apache-2.0)
-#   - PhotoCraft (storytold/photocraft — Photoshop replacement, Apache-2.0)
-#   - CraftVNC   (hientau/CraftVNC     — Pure-Rust VNC + SSH tunnel client, MIT/Apache-2.0)
+# TAU OS 1-click installer for pure-Rust Craft Apps (storytold/*, Apache-2.0):
+#   - PdfCraft   (storytold/pdfcraft   — Acrobat Pro replacement)
+#   - LightCraft (storytold/lightcraft — Adobe Lightroom replacement)
+#   - WordCraft  (storytold/wordcraft  — Word processor)
+#   - PhotoCraft (storytold/photocraft — Photoshop replacement)
 set -euo pipefail
 
 usage() {
   cat <<'EOF'
 Usage:
   tau-craft-apps list
-  tau-craft-apps install <pdfcraft|lightcraft|wordcraft|photocraft|craftvnc|all>
+  tau-craft-apps install <pdfcraft|lightcraft|wordcraft|photocraft|all>
 EOF
 }
 
@@ -61,17 +60,6 @@ PY
   echo "[tau-craft-apps] Installed ${label} cleanly."
 }
 
-install_craftvnc() {
-  local arch
-  arch="$(detect_arch)"
-  echo "[tau-craft-apps] CraftVNC source & releases: https://github.com/hientau/CraftVNC"
-  if [[ "${arch}" != "x86_64" ]]; then
-    echo "[tau-craft-apps] Prebuilt Linux tarball currently targets x86_64; build from source with 'cargo build --release'."
-    return 0
-  fi
-  echo "[tau-craft-apps] Download the latest craftvnc-linux-x86_64.tar.gz artifact from https://github.com/hientau/CraftVNC/actions or Releases."
-}
-
 cmd="${1:-}"
 case "${cmd}" in
   list)
@@ -81,7 +69,6 @@ Available Craft Apps for TAU OS (pure Rust, open source):
   lightcraft  - LightCraft (Adobe Lightroom replacement) https://github.com/storytold/lightcraft
   wordcraft   - WordCraft  (Word processor)              https://github.com/storytold/wordcraft
   photocraft  - PhotoCraft (Photoshop replacement)       https://github.com/storytold/photocraft
-  craftvnc    - CraftVNC   (VNC + SSH tunnel client)     https://github.com/hientau/CraftVNC
 EOF
     ;;
   install)
@@ -91,11 +78,9 @@ EOF
       lightcraft) install_storytold_deb "storytold/lightcraft" "LightCraft" ;;
       wordcraft)  install_storytold_deb "storytold/wordcraft" "WordCraft" ;;
       photocraft) install_storytold_deb "storytold/photocraft" "PhotoCraft" ;;
-      craftvnc)   install_craftvnc ;;
       all)
         install_storytold_deb "storytold/pdfcraft" "PdfCraft"
         install_storytold_deb "storytold/lightcraft" "LightCraft"
-        install_craftvnc
         ;;
       *) usage; exit 1 ;;
     esac

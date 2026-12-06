@@ -11,12 +11,19 @@ const I18N = {
     selected_prefix: "Selected:",
     selected_pill: "✓ Selected",
     popular: "Most Popular",
-    pc_title: "TAU Core — Old Windows PC", pc_desc: "Pentium, Celeron, Core i3/i5/i7 laptops & desktops with 4–8 GB RAM.",
+    full_title: "TAU Full — AIOS & Power PC (8 GB+ RAM)", full_desc: "Modern PCs & laptops with 8 GB+ RAM. Includes 4-Cs AIOS starter, Remote Desktop & optional Windows/Proton.",
+    pc_title: "TAU Core — Old Windows PC", pc_desc: "Pentium, Celeron, Core i3/i5/i7 laptops & desktops with 4–7 GB RAM.",
     lite_title: "TAU Lite — Ultra-Old (2 GB RAM)", lite_desc: "2 GB RAM netbooks & 32 GB eMMC laptops. Web-only, ultra-light, 150% zRAM.",
     mac_title: "TAU Mac — Intel MacBook (2012–2017)", mac_desc: "MacBook Air & Pro left behind by macOS. Wi-Fi, fan control & Apple keys ready.",
     pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Turn a Raspberry Pi into a fast family desktop or web-first computer.",
+    custom_heading: "Customize USB First-Boot Options (writes tau-firstboot.json)",
+    aios_opt: "<strong>AIOS Starter Workspace</strong> — 4-Cs Markdown workspace, <code>/onboard</code>, <code>/audit</code> &amp; Wiki (recommended on 8 GB+ RAM).",
+    win_opt: "<strong>Windows Apps &amp; Gaming (Bottles + Proton)</strong> — installs Bottles, Steam &amp; ProtonUp-Qt via Flatpak on x86_64 (8 GB+ RAM).",
+    rdp_opt: "<strong>Microsoft Remote Desktop (xrdp)</strong> — localhost-safe RDP server for Windows <code>mstsc</code> / Mac Windows App.",
+    novnc_opt: "<strong>Browser Remote Desktop (noVNC)</strong> — connect from any web browser tab without installing a client.",
     simple_opt: "<strong>Simple / Senior Mode by default</strong> — larger text, locked dock, scam-blocking browser.",
     apk_opt: "<strong>Include Android APK helper (Waydroid)</strong> — optional 1-click installer for Android apps (off at boot to save RAM).",
+    skin_label: "Default Desktop Skin:",
     next: "Continue →", back: "← Back",
     h2: "Plug in a USB stick or SD card",
     sub2: "Use any 8 GB+ removable drive. Your computer's internal hard drive is hidden so it can never be erased by mistake.",
@@ -29,6 +36,11 @@ const I18N = {
     done_title: "✓ Your TAU OS drive is ready!",
     another: "Create Another Drive",
     boot: {
+      "pc-full": [
+        "Plug this USB drive into your 8 GB+ PC and turn it on.",
+        "Tap <kbd>F12</kbd> (or <kbd>Esc</kbd> / <kbd>F9</kbd>) at power-on to open the Boot Menu.",
+        "Choose <strong>TAU OS USB</strong> — your checked AIOS, Remote Desktop &amp; skin options apply automatically on first boot."
+      ],
       "old-pc": [
         "Plug this USB drive into your old PC and turn it on.",
         "Tap <kbd>F12</kbd> (or <kbd>Esc</kbd> / <kbd>F9</kbd>) right after pressing power to open the Boot Menu.",
@@ -63,12 +75,19 @@ const I18N = {
     selected_prefix: "Choix actuel :",
     selected_pill: "✓ Sélectionné",
     popular: "Populaire",
-    pc_title: "TAU Core — Ancien PC Windows", pc_desc: "Portables et tours Pentium, Celeron, Core i3/i5/i7 avec 4 à 8 Go de RAM.",
+    full_title: "TAU Full — AIOS & PC puissant (8 Go+ RAM)", full_desc: "PC et portables avec 8 Go+ de RAM. Inclut l'espace AIOS 4-Cs, Bureau à distance et Windows/Proton en option.",
+    pc_title: "TAU Core — Ancien PC Windows", pc_desc: "Portables et tours Pentium, Celeron, Core i3/i5/i7 avec 4 à 7 Go de RAM.",
     lite_title: "TAU Lite — Très vieux PC (2 Go RAM)", lite_desc: "Netbooks 2 Go RAM et 32 Go eMMC. 100 % web, ultra léger, zRAM 150 %.",
     mac_title: "TAU Mac — MacBook Intel (2012–2017)", mac_desc: "MacBook Air et Pro abandonnés par macOS. Wi-Fi, ventilateur et touches Apple inclus.",
     pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Transformez un Raspberry Pi en ordinateur familial rapide et simple.",
+    custom_heading: "Personnaliser les options au 1er démarrage (tau-firstboot.json)",
+    aios_opt: "<strong>Espace AIOS 4-Cs</strong> — Markdown, <code>/onboard</code>, <code>/audit</code> et Wiki (recommandé dès 8 Go de RAM).",
+    win_opt: "<strong>Apps &amp; jeux Windows (Bottles + Proton)</strong> — installe Bottles, Steam et ProtonUp-Qt via Flatpak sur x86_64 (8 Go+ RAM).",
+    rdp_opt: "<strong>Bureau à distance Microsoft (xrdp)</strong> — serveur RDP sécurisé en local pour Windows <code>mstsc</code> / Mac Windows App.",
+    novnc_opt: "<strong>Bureau à distance navigateur (noVNC)</strong> — accès depuis n'importe quel navigateur sans rien installer.",
     simple_opt: "<strong>Mode Simple / Aînés par défaut</strong> — texte agrandi, barre verrouillée, protection anti-arnaque.",
     apk_opt: "<strong>Inclure l'assistant APK Android (Waydroid)</strong> — optionnel en 1 clic (désactivé au démarrage pour économiser la RAM).",
+    skin_label: "Thème par défaut :",
     next: "Continuer →", back: "← Retour",
     h2: "Branchez une clé USB ou carte SD",
     sub2: "Utilisez une clé de 8 Go ou plus. Votre disque interne est masqué pour éviter toute erreur.",
@@ -81,6 +100,11 @@ const I18N = {
     done_title: "✓ Votre clé TAU OS est prête !",
     another: "Créer une autre clé",
     boot: {
+      "pc-full": [
+        "Branchez la clé USB dans votre PC (8 Go+ RAM) et allumez-le.",
+        "Appuyez sur <kbd>F12</kbd> (ou <kbd>Échap</kbd> / <kbd>F9</kbd>) au démarrage pour le menu de démarrage.",
+        "Choisissez <strong>TAU OS USB</strong> — vos options AIOS, Bureau à distance et thème s'appliquent automatiquement."
+      ],
       "old-pc": [
         "Branchez la clé USB dans l'ancien PC et allumez-le.",
         "Appuyez sur <kbd>F12</kbd> (ou <kbd>Échap</kbd> / <kbd>F9</kbd>) au démarrage pour ouvrir le menu de démarrage.",
@@ -115,12 +139,19 @@ const I18N = {
     selected_prefix: "Đang chọn:",
     selected_pill: "✓ Đã chọn",
     popular: "Phổ biến",
-    pc_title: "TAU Core — Máy Windows cũ", pc_desc: "Laptop & PC Pentium, Celeron, Core i3/i5/i7 RAM 4–8 GB.",
+    full_title: "TAU Full — AIOS & Máy mạnh (8 GB+ RAM)", full_desc: "PC và laptop từ 8 GB RAM trở lên. Có sẵn AIOS 4-Cs, Remote Desktop và tùy chọn ứng dụng Windows/Proton.",
+    pc_title: "TAU Core — Máy Windows cũ", pc_desc: "Laptop & PC Pentium, Celeron, Core i3/i5/i7 RAM 4–7 GB.",
     lite_title: "TAU Lite — Máy rất cũ (2 GB RAM)", lite_desc: "Netbook RAM 2 GB, ổ eMMC 32 GB. Tập trung web, siêu nhẹ, zRAM 150%.",
     mac_title: "TAU Mac — MacBook Intel (2012–2017)", mac_desc: "MacBook Air & Pro hết hỗ trợ macOS. Có sẵn Wi-Fi, quạt và phím Apple.",
     pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Biến Raspberry Pi thành máy tính gia đình nhanh, gọn, dễ dùng.",
+    custom_heading: "Tùy chọn khi tạo USB (ghi vào tau-firstboot.json)",
+    aios_opt: "<strong>Không gian AIOS 4-Cs</strong> — Markdown, <code>/onboard</code>, <code>/audit</code> và Wiki (khuyên dùng từ 8 GB RAM).",
+    win_opt: "<strong>Ứng dụng &amp; Game Windows (Bottles + Proton)</strong> — cài Bottles, Steam và ProtonUp-Qt qua Flatpak trên x86_64 (8 GB+ RAM).",
+    rdp_opt: "<strong>Microsoft Remote Desktop (xrdp)</strong> — máy chủ RDP nội bộ an toàn cho Windows <code>mstsc</code> / Mac Windows App.",
+    novnc_opt: "<strong>Remote Desktop qua trình duyệt (noVNC)</strong> — kết nối trực tiếp từ trình duyệt không cần cài app.",
     simple_opt: "<strong>Bật sẵn Chế độ Đơn giản (người lớn tuổi)</strong> — chữ lớn, khóa thanh công cụ, chặn web lừa đảo.",
     apk_opt: "<strong>Thêm công cụ cài APK Android (Waydroid)</strong> — tùy chọn 1 chạm (tắt khi khởi động để tiết kiệm RAM).",
+    skin_label: "Giao diện mặc định:",
     next: "Tiếp tục →", back: "← Quay lại",
     h2: "Cắm USB hoặc thẻ nhớ SD",
     sub2: "Dùng USB/SD từ 8 GB trở lên. Ổ cứng trong máy được ẩn hoàn toàn để không bao giờ xóa nhầm.",
@@ -133,6 +164,11 @@ const I18N = {
     done_title: "✓ USB TAU OS đã sẵn sàng!",
     another: "Tạo USB khác",
     boot: {
+      "pc-full": [
+        "Cắm USB này vào máy 8 GB+ RAM rồi bấm nút nguồn.",
+        "Bấm liên tục <kbd>F12</kbd> (hoặc <kbd>Esc</kbd> / <kbd>F9</kbd>) để mở Boot Menu.",
+        "Chọn <strong>TAU OS USB</strong> — các tùy chọn AIOS, Remote Desktop và giao diện sẽ tự áp dụng ở lần mở đầu tiên."
+      ],
       "old-pc": [
         "Cắm USB này vào máy cũ rồi bấm nút nguồn.",
         "Bấm liên tục <kbd>F12</kbd> (hoặc <kbd>Esc</kbd> / <kbd>F9</kbd>) để mở Boot Menu.",
@@ -158,6 +194,7 @@ const I18N = {
 };
 
 const TARGET_LABEL_KEYS = {
+  "pc-full": "full_title",
   "old-pc": "pc_title",
   "pc-lite": "lite_title",
   "intel-mac": "mac_title",
@@ -174,6 +211,19 @@ function tauriInvoke(cmd, args) {
     return window.__TAURI__.core.invoke(cmd, args);
   }
   return null;
+}
+
+function collectFirstBootOptions() {
+  return {
+    simple_mode: !!document.getElementById("opt-simple")?.checked,
+    aios: !!document.getElementById("opt-aios")?.checked,
+    windows_proton: !!document.getElementById("opt-windows")?.checked,
+    rdp: !!document.getElementById("opt-rdp")?.checked,
+    novnc: !!document.getElementById("opt-novnc")?.checked,
+    waydroid: !!document.getElementById("opt-apk")?.checked,
+    skin: document.getElementById("opt-skin")?.value || "modern",
+    language: lang
+  };
 }
 
 function updateSelectedUI() {
@@ -213,6 +263,16 @@ function applyLang() {
 function selectTarget(targetId) {
   if (!TARGET_LABEL_KEYS[targetId]) return;
   selectedTarget = targetId;
+  const aiosBox = document.getElementById("opt-aios");
+  const rdpBox = document.getElementById("opt-rdp");
+  if (targetId === "pc-full") {
+    if (aiosBox) aiosBox.checked = true;
+    if (rdpBox) rdpBox.checked = true;
+  } else if (targetId === "pc-lite") {
+    if (aiosBox) aiosBox.checked = false;
+    const winBox = document.getElementById("opt-windows");
+    if (winBox) winBox.checked = false;
+  }
   updateSelectedUI();
 }
 
@@ -352,11 +412,32 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   document.getElementById("start-flash").addEventListener("click", async () => {
+    const opts = collectFirstBootOptions();
+    const detail = document.getElementById("detail-label");
+    const planCall = tauriInvoke("prepare_flash", {
+      target: selectedTarget,
+      driveId: selectedDrive ? selectedDrive.id : "",
+      confirmErase: !!document.getElementById("confirm-erase").checked,
+      options: opts
+    });
+    if (planCall) {
+      try {
+        const plan = await planCall;
+        if (detail) detail.textContent = plan.message;
+      } catch (err) {
+        if (detail) detail.textContent = `Safety check failed: ${err}`;
+        return;
+      }
+    } else if (detail) {
+      detail.textContent = `Preview config prepared (skin: ${opts.skin}, AIOS: ${opts.aios ? "on" : "off"}, RDP: ${opts.rdp ? "on" : "off"})`;
+    }
+
     setStep(3);
     const stages = [
-      [18, "Downloading verified TAU OS image…"],
+      [18, "Downloading verified TAU OS image from GitHub Releases…"],
       [42, "Checking SHA-256 security signature…"],
-      [78, "Writing TAU OS to removable drive…"],
+      [74, "Writing TAU OS to removable drive…"],
+      [90, "Writing tau-firstboot.json customization options…"],
       [100, "Verifying written blocks…"]
     ];
     let idx = 0;
@@ -377,7 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("done-guide").classList.remove("hidden");
         document.getElementById("restart-btn").classList.remove("hidden");
       }
-    }, 550);
+    }, 450);
   });
 
   document.getElementById("restart-btn").addEventListener("click", () => {

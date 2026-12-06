@@ -1,0 +1,88 @@
+#!/usr/bin/env bash
+# Apply optional USB/cloud first-boot customizations from tau-firstboot.json once on first boot.
+set -euo pipefail
+
+DONE_MARKER="/var/lib/tau-os/firstboot.done"
+if [[ -f "${DONE_MARKER}" ]]; then
+  exit 0
+fi
+
+CFG=""
+for candidate in \
+  /etc/tau-os/firstboot.json \
+  /boot/efi/tau-firstboot.json \
+  /boot/firmware/tau-firstboot.json \
+  /lib/live/mount/medium/tau-firstboot.json; do
+  if [[ -f "${candidate}" ]]; then
+    CFG="${candidate}"
+    break
+  fi
+done
+
+mkdir -p /var/lib/tau-os
+if [[ -z "${CFG}" ]]; then
+  exit 0
+fi
+
+echo "[tau-firstboot] Applying USB/cloud customization from ${CFG}..."
+
+read_opt() {
+  python3 - "${CFG}" "$1" "$2" <<'PY'
+import json, sys
+path, key, default = sys.argv[1], sys.argv[2], sys.argv[3]
+try:
+    data = json.load(open(path, encoding="utf-8"))
+    val = data.get(key, default)
+    if isinstance(val, bool):
+        print("true" if val else "false")
+    else:
+        print(val)
+except Exception:
+    print(default)
+PY
+}
+
+OPT_AIOS="$(read_opt aios false)"
+OPT_RDP="$(read_opt rdp false)"
+OPT_NOVNC="$(read_opt novnc false)"
+OPT_SIMPLE="$(read_opt simple_mode false)"
+OPT_SKIN="$(read_opt skin modern)"
+
+if [[ "${OPT_RDP}" == "true" ]]; then
+  if command -v apt-get >/dev/null 2>&1 && ! command -v xrdp >/dev/null 2>&1; then
+    apt-get update -qq || true
+    DEBIAN_FRONTEND=noninteractive apt-get install -y xrdp xorgxrdp dbus-x11 || true
+  fi
+  if [[ -f /etc/xrdp/xrdp.ini ]]; then
+    sed -i -E 's|^port=3389$|port=tcp://127.0.0.1:3389|' /etc/xrdp/xrdp.ini || true
+  fi
+  systemctl enable --now xrdp.service 2>/dev/null || true
+fi
+
+if [[ "${OPT_NOVNC}" == "true" ]] && command -v apt-get >/dev/null 2>&1; then
+  apt-get update -qq || true
+  DEBIAN_FRONTEND=noninteractive apt-get install -y novnc websockify || true
+fi
+
+# Provision per-user defaults for /etc/skel and existing non-system users
+for home_dir in /etc/skel /home/*; do
+  [[ -d "${home_dir}" ]] || continue
+  user_name="$(basename "${home_dir}")"
+  mkdir -p "${home_dir}/.config/tau-os"
+  echo "${OPT_SKIN}" > "${home_dir}/.config/tau-os/theme"
+  if [[ "${OPT_AIOS}" == "true" && -x /usr/local/bin/tau-aios-setup ]]; then
+    /usr/local/bin/tau-aios-setup "${home_dir}/AIOS" || true
+  fi
+  if [[ "${OPT_SIMPLE}" == "true" ]]; then
+    touch "${home_dir}/.config/tau-os/simple-mode-requested"
+  fi
+  if [[ "${home_dir}" != "/etc/skel" ]] && id -u "${user_name}" >/dev/null 2>&1; then
+    chown -R "${user_name}:${user_name}" "${home_dir}/.config/tau-os" || true
+    if [[ -d "${home_dir}/AIOS" ]]; then
+      chown -R "${user_name}:${user_name}" "${home_dir}/AIOS" || true
+    fi
+  fi
+done
+
+touch "${DONE_MARKER}"
+echo "[tau-firstboot] Complete."

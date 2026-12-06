@@ -1,17 +1,22 @@
 #!/usr/bin/env bash
-# Configure personal Tailscale home-host shortcuts after installing TAU OS (no secrets stored in ISO)
+# Configure optional Tailscale home-host shortcuts after installing TAU OS (no secrets or personal hostnames stored in ISO).
 # Usage: tau-connect-home <tailscale-ip-or-magicdns>
+# Optional port overrides: TAU_DASHBOARD_PORT, TAU_HUB_PORT, TAU_PHOTOS_PORT
 set -euo pipefail
 
 HOST="${1:-}"
-if [[ -z "$HOST" ]]; then
-  echo "Usage: tau-connect-home <your-mac-mini-tailscale-ip-or-name>" >&2
-  echo "Example: tau-connect-home hiens-mac-mini" >&2
+if [[ -z "${HOST}" ]]; then
+  echo "Usage: tau-connect-home <tailscale-ip-or-hostname>" >&2
+  echo "Example: tau-connect-home my-home-server" >&2
   exit 2
 fi
 
+DASHBOARD_PORT="${TAU_DASHBOARD_PORT:-8080}"
+HUB_PORT="${TAU_HUB_PORT:-8081}"
+PHOTOS_PORT="${TAU_PHOTOS_PORT:-2283}"
+
 APP_DIR="${HOME}/.local/share/applications"
-mkdir -p "$APP_DIR"
+mkdir -p "${APP_DIR}"
 
 make_app() {
   local slug="$1" name="$2" url="$3" icon="$4"
@@ -26,9 +31,9 @@ Categories=Network;
 EOF
 }
 
-make_app "dashboard" "Home Pipeline Dashboard" "http://${HOST}:8792/" "utilities-system-monitor"
-make_app "agent-hub" "Home Inter-Agent Hub" "http://${HOST}:8793/" "internet-chat"
-make_app "immich" "Home Photos (Immich)" "http://${HOST}:2283/" "image-x-generic"
+make_app "dashboard" "Home Dashboard" "http://${HOST}:${DASHBOARD_PORT}/" "utilities-system-monitor"
+make_app "hub" "Home Agent Hub" "http://${HOST}:${HUB_PORT}/" "internet-chat"
+make_app "photos" "Home Photos" "http://${HOST}:${PHOTOS_PORT}/" "image-x-generic"
 
-echo "Created personal web-app shortcuts pointing to ${HOST} in ${APP_DIR}"
+echo "Created home web-app shortcuts pointing to ${HOST} in ${APP_DIR}"
 echo "Next: run 'sudo tailscale up' to join your Tailscale network."

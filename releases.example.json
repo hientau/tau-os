@@ -1,45 +1,62 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "os_version": "0.1.0",
   "slogan": "When you think your device is obsolete, we revive it.",
   "editions": [
     {
       "id": "pc-lite",
       "name": "TAU OS Lite",
-      "target_device": "Ultra-Old PC / 2 GB RAM / 32 GB eMMC",
+      "target_device": "Ultra-Old PC / 2-3 GB RAM / 32 GB eMMC",
       "arch": "x86_64",
       "min_ram_gb": 2,
       "idle_ram_mb": 260,
       "image_size_gb": 0.9,
       "format": "iso",
       "highlights": ["Web-only apps (no LibreOffice)", "150% zRAM compression", "Fast on 2 GB RAM"],
-      "url": "https://github.com/OWNER/tau-os/releases/download/v0.1.0/tau-os-0.1-lite-amd64.iso",
+      "url": "https://github.com/hientau/tau-os/releases/download/v0.1.0/tau-os-0.1-lite-amd64.iso",
+      "mirrors": [],
       "sha256": "REPLACE_AFTER_RELEASE_BUILD"
     },
     {
       "id": "pc-core",
       "name": "TAU OS Core",
-      "target_device": "Old Windows PC / Laptop (4 GB+ RAM)",
+      "target_device": "Old Windows PC / Laptop (4-7 GB RAM)",
       "arch": "x86_64",
       "min_ram_gb": 4,
       "idle_ram_mb": 400,
       "image_size_gb": 1.4,
       "format": "iso",
-      "highlights": ["Chromium + Quad9 + uBlock", "LibreOffice & VLC", "Optional Waydroid .apk"],
-      "url": "https://github.com/OWNER/tau-os/releases/download/v0.1.0/tau-os-0.1-core-amd64.iso",
+      "highlights": ["Chromium + Quad9 + uBlock", "LibreOffice & VLC", "Optional Waydroid .apk & USB checkboxes"],
+      "url": "https://github.com/hientau/tau-os/releases/download/v0.1.0/tau-os-0.1-core-amd64.iso",
+      "mirrors": [],
+      "sha256": "REPLACE_AFTER_RELEASE_BUILD"
+    },
+    {
+      "id": "pc-full",
+      "name": "TAU OS Full (AIOS)",
+      "target_device": "Power PC / Laptop (8 GB+ RAM)",
+      "arch": "x86_64",
+      "min_ram_gb": 8,
+      "idle_ram_mb": 450,
+      "image_size_gb": 1.4,
+      "format": "iso",
+      "highlights": ["4-Cs AIOS starter workspace", "Optional Bottles + Steam/Proton", "Microsoft Remote Desktop (xrdp) + noVNC"],
+      "url": "https://github.com/hientau/tau-os/releases/download/v0.1.0/tau-os-0.1-core-amd64.iso",
+      "mirrors": [],
       "sha256": "REPLACE_AFTER_RELEASE_BUILD"
     },
     {
       "id": "intel-mac",
       "name": "TAU OS Mac Edition",
-      "target_device": "Intel MacBook Air / Pro (2012–2017)",
+      "target_device": "Intel MacBook Air / Pro (2012-2017)",
       "arch": "x86_64",
       "min_ram_gb": 4,
       "idle_ram_mb": 420,
       "image_size_gb": 1.5,
       "format": "iso",
       "highlights": ["Broadcom Wi-Fi firmware", "mbpfan quiet cooling", "Apple Fn/Command & Retina scaling"],
-      "url": "https://github.com/OWNER/tau-os/releases/download/v0.1.0/tau-os-0.1-mac-amd64.iso",
+      "url": "https://github.com/hientau/tau-os/releases/download/v0.1.0/tau-os-0.1-mac-amd64.iso",
+      "mirrors": [],
       "sha256": "REPLACE_AFTER_RELEASE_BUILD"
     },
     {
@@ -52,7 +69,8 @@
       "image_size_gb": 1.3,
       "format": "img.xz",
       "highlights": ["Direct microSD image", "Pi hardware video accel", "Native ARM .apk (Waydroid)"],
-      "url": "https://github.com/OWNER/tau-os/releases/download/v0.1.0/tau-os-0.1-rpi-arm64.img.xz",
+      "url": "https://github.com/hientau/tau-os/releases/download/v0.1.0/tau-os-0.1-rpi-arm64.img.xz",
+      "mirrors": [],
       "sha256": "REPLACE_AFTER_RELEASE_BUILD"
     },
     {
@@ -64,8 +82,23 @@
       "idle_ram_mb": 360,
       "image_size_gb": 1.1,
       "format": "qcow2",
-      "highlights": ["Built-in VirtIO blk/scsi/net/gpu", "cloud-init + auto-grow root", "qemu-guest-agent + spice-vdagent"],
-      "url": "https://github.com/OWNER/tau-os/releases/download/v0.1.0/tau-os-0.1-openstack-amd64.qcow2",
+      "highlights": ["VirtIO + cloud-init + auto-grow", "Localhost-only Microsoft RDP (xrdp)", "4-Cs AIOS ready"],
+      "url": "https://github.com/hientau/tau-os/releases/download/v0.1.0/tau-os-0.1-openstack-amd64.qcow2",
+      "mirrors": [],
+      "sha256": "REPLACE_AFTER_RELEASE_BUILD"
+    },
+    {
+      "id": "arm64-vm",
+      "name": "TAU OS ARM64 VM (Hyper-V & UTM)",
+      "target_device": "Windows 11 ARM64 (Snapdragon) & Apple Silicon Mac",
+      "arch": "arm64",
+      "min_ram_gb": 4,
+      "idle_ram_mb": 380,
+      "image_size_gb": 1.1,
+      "format": "vhdx.xz",
+      "highlights": ["Native ARM64 speed in Hyper-V / UTM", "Localhost-only xrdp", "Zero cloud bill"],
+      "url": "https://github.com/hientau/tau-os/releases/download/v0.1.0/tau-os-0.1-arm64-vm.vhdx.xz",
+      "mirrors": [],
       "sha256": "REPLACE_AFTER_RELEASE_BUILD"
     }
   ]

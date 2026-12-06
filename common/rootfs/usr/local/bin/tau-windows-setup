@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# On-demand Windows apps & gaming compatibility layer for TAU OS Full (x86_64, 8 GB+ RAM).
+# Installs mature open-source Flatpaks (Bottles + Steam + ProtonUp-Qt) with zero base-ISO bloat.
+set -euo pipefail
+
+ARCH="$(uname -m)"
+if [[ "${ARCH}" != "x86_64" && "${ARCH}" != "amd64" ]]; then
+  echo "[TAU OS] Native Windows/Proton support requires an x86_64 PC (detected: ${ARCH})." >&2
+  exit 1
+fi
+
+RAM_MB="$(awk '/MemTotal:/ {printf "%d", $2/1024}' /proc/meminfo 2>/dev/null || echo 0)"
+if [[ "${RAM_MB}" -gt 0 && "${RAM_MB}" -lt 7000 ]]; then
+  echo "[TAU OS] Warning: detected ~${RAM_MB} MB RAM. 8 GB+ RAM is recommended for Windows apps & Proton." >&2
+fi
+
+if compgen -G "/usr/share/vulkan/icd.d/*.json" >/dev/null; then
+  echo "[TAU OS] Vulkan ICD detected (DXVK / Valve Proton acceleration available)."
+else
+  echo "[TAU OS] Note: No Vulkan ICD found; Bottles will fall back to WineD3D (best for light Windows .exe apps)."
+fi
+
+if ! command -v flatpak >/dev/null 2>&1; then
+  echo "[TAU OS] Flatpak is required. Install it first with: sudo apt-get install -y flatpak" >&2
+  exit 1
+fi
+
+flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo
+echo "[TAU OS] Installing Bottles (Windows .exe apps), Steam (Valve Proton), and ProtonUp-Qt..."
+flatpak install -y flathub \
+  com.usebottles.bottles \
+  com.valvesoftware.Steam \
+  net.davidotek.pupgui2
+
+echo "[TAU OS] Done! Open 'Bottles' for Windows .exe apps, or 'Steam' -> Settings -> Compatibility -> Enable Steam Play (Proton)."

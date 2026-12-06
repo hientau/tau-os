@@ -50,7 +50,9 @@ for jf in ["releases.example.json", "installer/src-tauri/tauri.conf.json", "comm
         data = json.load(open(jf, encoding="utf-8"))
         if jf == "releases.example.json":
             ids = [e["id"] for e in data.get("editions", [])]
-            assert ids == ["pc-lite", "pc-core", "intel-mac", "rpi-arm64", "openstack-virtio"], f"Unexpected editions: {ids}"
+            assert ids == ["pc-lite", "pc-core", "pc-full", "intel-mac", "rpi-arm64", "openstack-virtio", "arm64-vm"], f"Unexpected editions: {ids}"
+            for e in data.get("editions", []):
+                assert isinstance(e.get("mirrors"), list), f"Edition {e.get('id')} missing mirrors array"
     except Exception as e:
         errors.append(f"JSON {jf}: {e}")
 
@@ -118,7 +120,7 @@ const m = js.match(/const I18N = (\{[\s\S]*?\n\});/);
 if (!m) { console.error("Could not locate I18N block in installer/ui/app.js"); process.exit(1); }
 const I18N = Function("return " + m[1])();
 const langs = ["en", "fr", "vi"];
-const targets = ["old-pc", "pc-lite", "intel-mac", "rpi-arm64"];
+const targets = ["pc-full", "old-pc", "pc-lite", "intel-mac", "rpi-arm64"];
 const baseKeys = Object.keys(I18N.en).sort();
 
 for (const l of langs) {
@@ -143,7 +145,7 @@ for (const t of targets) {
 }
 JS
   then
-    ok "Installer UI has complete EN/FR/VI translations and all 4 device targets"
+    ok "Installer UI has complete EN/FR/VI translations and all 5 device targets"
   else
     fail "Installer UI i18n/target check failed"
   fi
@@ -152,11 +154,11 @@ else
 fi
 
 echo "[5/7] Privacy & secret leak scan (public layers)"
-if grep -rnE '100\.109\.|100\.117\.|AIza|\bsk-|ghp_|ntfy_topic|BEGIN (RSA|OPENSSH) PRIVATE KEY' \
-    installer/ common/ targets/ build/ docs/ .github/ releases.example.json CHANGELOG.md README.md; then
-  fail "Found potential secret or private IP in public files!"
+if grep -rnE '100\.109\.|100\.117\.|hiens-mac-mini|hientau/CraftVNC|AIza|\bsk-|ghp_|ntfy_topic|BEGIN (RSA|OPENSSH) PRIVATE KEY' \
+    installer/ common/ targets/ build/ docs/ overlays/ .github/ releases.example.json CHANGELOG.md README.md; then
+  fail "Found potential secret, private host, or dead link in public files!"
 else
-  ok "Zero secrets or private Tailscale IPs in public files"
+  ok "Zero secrets, private hosts, or dead CraftVNC links in repo"
 fi
 
 echo "[6/7] Required repo hygiene files (FAQ, QA checklist, Forms, PR template, CHANGELOG)"

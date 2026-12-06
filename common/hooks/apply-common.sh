@@ -9,12 +9,24 @@ done
 locale-gen || true
 
 echo "[TAU OS] Ensuring executable bit on TAU tools..."
-chmod +x /usr/local/bin/tau-simple-mode /usr/local/bin/tau-welcome /usr/local/bin/tau-android-setup 2>/dev/null || true
+chmod +x /usr/local/bin/tau-* 2>/dev/null || true
 
-echo "[TAU OS] Enabling Flathub remote for Flatpak..."
+echo "[TAU OS] Setting TAU OS wallpaper as Debian & XFCE system-wide fallback..."
+if [[ -f /usr/share/backgrounds/tau-os/tau-wave.svg ]]; then
+  if command -v update-alternatives >/dev/null 2>&1; then
+    update-alternatives --install /usr/share/images/desktop-base/desktop-background desktop-background /usr/share/backgrounds/tau-os/tau-wave.svg 90 || true
+    update-alternatives --set desktop-background /usr/share/backgrounds/tau-os/tau-wave.svg || true
+  fi
+  if [[ -d /usr/share/backgrounds/xfce ]]; then
+    ln -sf /usr/share/backgrounds/tau-os/tau-wave.svg /usr/share/backgrounds/xfce/xfce-shapes.svg || true
+  fi
+fi
+
+echo "[TAU OS] Enabling Flathub remote and first-boot customization service..."
 if command -v flatpak >/dev/null 2>&1; then
   flatpak remote-add --if-not-exists flathub https://flathub.org/repo/flathub.flatpakrepo || true
 fi
+systemctl enable tau-firstboot.service 2>/dev/null || true
 
 echo "[TAU OS] Enabling systemd-resolved and unattended-upgrades..."
 systemctl enable systemd-resolved.service 2>/dev/null || true

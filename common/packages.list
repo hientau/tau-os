@@ -16,6 +16,7 @@ pavucontrol
 pipewire-audio
 arc-theme
 papirus-icon-theme
+librsvg2-common
 fonts-inter
 fonts-noto-core
 fonts-noto-color-emoji
