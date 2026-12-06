@@ -110,8 +110,13 @@ TAU OS includes a dedicated **VirtIO + `cloud-init` + QEMU Guest Agent + LightDM
    - **With [CraftVNC](https://github.com/hientau/CraftVNC) (built-in SSH tunnel):** start `vncserver :1 -geometry 1920x1080 -depth 24 -localhost yes` on the VM, then open CraftVNC and select the **TAU OS Cloud VM (SSH Tunnel)** preset.
    - **With Remote Desktop (`xrdp`):** open `ssh -L 13389:127.0.0.1:3389 tau@<your-instance-public-ip>` (or use Tailscale) and connect Windows Remote Desktop / macOS Windows App to **`localhost:13389`**.
 
+## Run on Windows 11 ARM64 (Samsung Galaxy Book / Snapdragon) & Apple Silicon Macs
+Because Snapdragon laptops lack upstream bare-metal Linux drivers, TAU OS provides a native **ARM64 VM target** (`.github/workflows/build-arm64-vm.yml` / `./build/build-arm64-vm.sh`) that runs at near-native ARM64 speed with zero cloud bill:
+- **Windows 11 ARM64 (Hyper-V):** Extract `tau-os-0.1-arm64-vm.vhdx.xz` → open **Hyper-V Manager → New → Virtual Machine (Generation 2)** → disable Secure Boot → attach the `.vhdx` disk → boot and sign in as `tau` (initial password `tau`, prompted to change on first login).
+- **Apple Silicon Mac (UTM):** Import `tau-os-0.1-arm64-vm.qcow2` into [UTM](https://mac.getutm.app/) (Virtualize → Linux → UEFI boot).
+
 ## Known Hardware Caveats
 - **Intel / AMD (`x86_64`) Chromebooks:** Supported after enabling Developer Mode and flashing MrChromebox open-source UEFI firmware (some models need `chromebook-linux-audio` for internal speakers).
-- **Windows-on-ARM laptops (e.g., Samsung Galaxy Book Snapdragon) & ARM Chromebooks:** Not supported out of the box due to per-board proprietary device-tree blobs (DTBs) and firmware; use **CraftVNC** (Windows ARM64 build) to connect to a TAU OS cloud VM instead.
+- **Windows-on-ARM laptops (e.g., Samsung Galaxy Book Snapdragon) & ARM Chromebooks:** Bare-metal USB boot is not supported due to per-board proprietary device-tree blobs (DTBs) and firmware; use the **TAU ARM64 VM (`.vhdx` in Hyper-V)** or connect to a TAU OS cloud VM with **[CraftVNC](https://github.com/hientau/CraftVNC)** instead.
 - **2018–2020 Intel MacBooks with Apple T2 chip** need the `t2linux` patched kernel for internal keyboard/trackpad/SSD/audio (planned as a separate variant after v1).
 - **Locked devices** (PS4/PS5, iPhones, locked Android tablets) cannot boot custom OS images.

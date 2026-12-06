@@ -1,0 +1,35 @@
+name: Build TAU OS ARM64 VM (Hyper-V VHDX & UTM QCOW2)
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version tag (e.g. 0.1)"
+        required: true
+        default: "0.1"
+
+jobs:
+  build-arm64-vm:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install QEMU & image tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-utils parted gdisk cloud-guest-utils e2fsprogs kpartx curl xz-utils
+
+      - name: Build TAU OS ARM64 VM (.vhdx.xz + .qcow2)
+        run: |
+          sudo VERSION="${{ inputs.version }}" OUT_DIR="${{ github.workspace }}/dist" \
+            ./build/build-arm64-vm.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tau-os-${{ inputs.version }}-arm64-vm
+          path: |
+            dist/tau-os-*-arm64-vm.qcow2
+            dist/tau-os-*-arm64-vm.qcow2.sha256
+            dist/tau-os-*-arm64-vm.vhdx.xz
+            dist/tau-os-*-arm64-vm.vhdx.xz.sha256
+          retention-days: 14

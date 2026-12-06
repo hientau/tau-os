@@ -46,17 +46,17 @@ fn recommend_for_hardware(
     if os == "windows" && arch == "aarch64" {
         return (
             "old-pc".to_string(),
-            "TAU OS Cloud VM (via CraftVNC) — no bare-metal Snapdragon ISO yet".to_string(),
+            "TAU ARM64 VM (Hyper-V .vhdx) or TAU Cloud VM (CraftVNC)".to_string(),
             false,
-            "Windows on ARM (Snapdragon) detected — bare-metal TAU OS isn't supported on Snapdragon yet. Use CraftVNC on this laptop to connect to a TAU OS cloud VM, or pick any card below to create a USB/SD drive for another PC, Intel Mac, or Raspberry Pi.".to_string(),
+            "Windows on ARM (Snapdragon) detected — bare-metal TAU OS isn't supported on Snapdragon yet. Run the native TAU ARM64 VM (.vhdx) in Hyper-V or connect to a TAU Cloud VM via CraftVNC — or pick any card below to create a USB/SD drive for another PC, Intel Mac, or Raspberry Pi.".to_string(),
         );
     }
     if os == "macos" && arch == "aarch64" {
         return (
             "old-pc".to_string(),
-            "TAU OS Cloud VM (via CraftVNC) — USB creator mode for other devices".to_string(),
+            "TAU ARM64 VM (UTM .qcow2) — or USB creator for other devices".to_string(),
             false,
-            "Apple Silicon Mac detected — pick the older PC, Intel MacBook, or Raspberry Pi below to create a bootable TAU OS USB/SD drive for it.".to_string(),
+            "Apple Silicon Mac detected — run TAU ARM64 VM (.qcow2) natively in UTM, or pick an older PC, Intel MacBook, or Raspberry Pi below to create a bootable USB/SD drive.".to_string(),
         );
     }
     if os == "macos" && arch == "x86_64" {

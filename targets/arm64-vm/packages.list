@@ -1,0 +1,12 @@
+# TAU OS ARM64 VM packages (Hyper-V on Windows 11 ARM64 / UTM on Apple Silicon / ARM Cloud)
+cloud-init
+cloud-guest-utils
+cloud-initramfs-growroot
+qemu-guest-agent
+spice-vdagent
+hyperv-daemons
+openssh-server
+xrdp
+xorgxrdp
+xserver-xorg-video-fbdev
+xserver-xorg-input-libinput
