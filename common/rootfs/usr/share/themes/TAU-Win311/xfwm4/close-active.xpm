@@ -1,0 +1,27 @@
+/* XPM */
+static char * w311_close_a[] = {
+"16 16 7 1",
+"k c #0f172a",
+"b c #1d4ed8",
+"d c #1e3a8a",
+"s c #cbd5e1",
+"f c #d8dde4",
+"w c #ffffff",
+"g c #64748b",
+"kkkkkkkkkkkkkkkk",
+"kwwwwwwwwwwwwwgk",
+"kwffffffffffffgk",
+"kwffffffffffffgk",
+"kwffffffffffffgk",
+"kwffffffffffffgk",
+"kwfkkkkkkkkkkfgk",
+"kwfkwwwwwwwwkfgk",
+"kwfkkkkkkkkkkfgk",
+"kwffffffffffffgk",
+"kwffffffffffffgk",
+"kwffffffffffffgk",
+"kwffffffffffffgk",
+"kwffffffffffffgk",
+"kwgggggggggggggk",
+"kkkkkkkkkkkkkkkk"
+};

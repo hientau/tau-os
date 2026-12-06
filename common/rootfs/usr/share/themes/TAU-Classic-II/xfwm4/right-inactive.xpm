@@ -1,0 +1,10 @@
+/* XPM */
+static char * mac_r_i[] = {
+"2 2 4 1",
+". c #f5f3ee",
+"# c #111111",
+"w c #ffffff",
+"g c #b8b4aa",
+".g",
+".g"
+};

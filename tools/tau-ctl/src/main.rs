@@ -332,6 +332,23 @@ impl TauTheme {
         }
     }
 
+    pub fn xfwm_theme(&self) -> &'static str {
+        match self {
+            TauTheme::Classic => "TAU-Classic-II",
+            TauTheme::Win311 => "TAU-Win311",
+            TauTheme::Modern => "Default",
+        }
+    }
+
+    pub fn button_layout(&self) -> &'static str {
+        match self {
+            // Classic Mac II & Win 3.11: left square close box, right minimize/maximize
+            TauTheme::Classic | TauTheme::Win311 => "C|HM",
+            // Modern: menu on left, minimize/maximize/close on right
+            TauTheme::Modern => "O|HMC",
+        }
+    }
+
     pub fn dark_panel(&self) -> &'static str {
         match self {
             TauTheme::Modern => "true",
@@ -365,6 +382,9 @@ fn cmd_theme(arg: Option<&str>) -> ExitCode {
 
     run_xfconf("xsettings", "/Net/ThemeName", "string", theme.gtk_theme());
     run_xfconf("xsettings", "/Net/IconThemeName", "string", theme.icon_theme());
+    run_xfconf("xfwm4", "/general/theme", "string", theme.xfwm_theme());
+    run_xfconf("xfwm4", "/general/button_layout", "string", theme.button_layout());
+    run_xfconf("xfwm4", "/general/title_alignment", "string", "center");
     run_xfconf("xfce4-panel", "/panels/dark-mode", "bool", theme.dark_panel());
     run_xfconf("xfce4-panel", "/panels/panel-1/position", "string", theme.panel_position());
     for monitor in [
@@ -540,14 +560,20 @@ mod tests {
     fn resolves_three_desktop_skins() {
         let c = TauTheme::parse("classic").unwrap();
         assert_eq!(c.gtk_theme(), "TAU-Classic-II");
+        assert_eq!(c.xfwm_theme(), "TAU-Classic-II");
+        assert_eq!(c.button_layout(), "C|HM");
         assert!(c.wallpaper().ends_with("tau-classic-dither.svg"));
 
         let w = TauTheme::parse("win311").unwrap();
         assert_eq!(w.gtk_theme(), "TAU-Win311");
+        assert_eq!(w.xfwm_theme(), "TAU-Win311");
+        assert_eq!(w.button_layout(), "C|HM");
         assert!(w.wallpaper().ends_with("tau-win311-teal.svg"));
 
         let m = TauTheme::parse("modern").unwrap();
         assert_eq!(m.gtk_theme(), "Arc-Dark");
+        assert_eq!(m.xfwm_theme(), "Default");
+        assert_eq!(m.button_layout(), "O|HMC");
         assert_eq!(m.dark_panel(), "true");
         assert_eq!(TauTheme::parse("unknown"), None);
     }

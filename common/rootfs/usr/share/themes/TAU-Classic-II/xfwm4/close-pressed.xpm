@@ -1,0 +1,22 @@
+/* XPM */
+static char * mac_close_p[] = {
+"14 14 4 1",
+". c #f5f3ee",
+"# c #111111",
+"w c #ffffff",
+"g c #b8b4aa",
+"##############",
+"#w#wwwwwwww#w#",
+"#ww#wwwwww#ww#",
+"#www#wwww#www#",
+"#wwww#ww#wwww#",
+"#wwwww##wwwww#",
+"#wwwww##wwwww#",
+"#wwww#ww#wwww#",
+"#www#wwww#www#",
+"#ww#wwwwww#ww#",
+"#w#wwwwwwww#w#",
+"#wwwwwwwwwwww#",
+"#wwwwwwwwwwww#",
+"##############"
+};

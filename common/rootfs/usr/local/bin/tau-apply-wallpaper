@@ -12,9 +12,21 @@ if [[ -f "${HOME}/.config/tau-os/theme" ]]; then
 fi
 
 case "${THEME}" in
-  classic) WALLPAPER="/usr/share/backgrounds/tau-os/tau-classic-dither.svg" ;;
-  win311)  WALLPAPER="/usr/share/backgrounds/tau-os/tau-win311-teal.svg" ;;
-  *)       WALLPAPER="/usr/share/backgrounds/tau-os/tau-wave.svg" ;;
+  classic)
+    WALLPAPER="/usr/share/backgrounds/tau-os/tau-classic-dither.svg"
+    xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s "TAU-Classic-II" >/dev/null 2>&1 || true
+    xfconf-query -c xfwm4 -p /general/theme -n -t string -s "TAU-Classic-II" >/dev/null 2>&1 || true
+    xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s "C|HM" >/dev/null 2>&1 || true
+    ;;
+  win311)
+    WALLPAPER="/usr/share/backgrounds/tau-os/tau-win311-teal.svg"
+    xfconf-query -c xsettings -p /Net/ThemeName -n -t string -s "TAU-Win311" >/dev/null 2>&1 || true
+    xfconf-query -c xfwm4 -p /general/theme -n -t string -s "TAU-Win311" >/dev/null 2>&1 || true
+    xfconf-query -c xfwm4 -p /general/button_layout -n -t string -s "C|HM" >/dev/null 2>&1 || true
+    ;;
+  *)
+    WALLPAPER="/usr/share/backgrounds/tau-os/tau-wave.svg"
+    ;;
 esac
 
 if [[ ! -f "${WALLPAPER}" ]]; then
