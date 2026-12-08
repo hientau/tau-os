@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="os9bg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#4b6cb7"/>
+      <stop offset="50%" stop-color="#5c85d6"/>
+      <stop offset="100%" stop-color="#2b4584"/>
+    </linearGradient>
+    <pattern id="os9stripes" width="8" height="8" patternUnits="userSpaceOnUse">
+      <rect width="8" height="3" fill="#ffffff" fill-opacity="0.11"/>
+    </pattern>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#os9bg)"/>
+  <path d="M0 320 Q 640 160, 1280 340 T 1920 260 L 1920 740 Q 1280 860, 640 680 T 0 760 Z" fill="#93c5fd" fill-opacity="0.18"/>
+  <rect width="1920" height="1080" fill="url(#os9stripes)"/>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="aqbg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0b3c7d"/>
+      <stop offset="50%" stop-color="#1473cc"/>
+      <stop offset="100%" stop-color="#0a2e63"/>
+    </linearGradient>
+    <radialGradient id="aqglow1" cx="35%" cy="30%" r="55%">
+      <stop offset="0%" stop-color="#7dd3fc" stop-opacity="0.55"/>
+      <stop offset="60%" stop-color="#38bdf8" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#0b3c7d" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="aqglow2" cx="75%" cy="72%" r="50%">
+      <stop offset="0%" stop-color="#bae6fd" stop-opacity="0.42"/>
+      <stop offset="100%" stop-color="#0a2e63" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#aqbg)"/>
+  <rect width="1920" height="1080" fill="url(#aqglow1)"/>
+  <rect width="1920" height="1080" fill="url(#aqglow2)"/>
+  <path d="M-100 620 C 380 340, 920 820, 1480 460 C 1700 320, 1860 390, 2020 320 L 2020 740 C 1560 940, 1020 620, 480 860 C 220 970, 40 900, -100 840 Z" fill="#e0f2fe" fill-opacity="0.16"/>
+  <path d="M-100 420 C 440 620, 980 220, 1540 520 C 1760 640, 1900 540, 2020 480" fill="none" stroke="#ffffff" stroke-opacity="0.24" stroke-width="6"/>
+</svg>

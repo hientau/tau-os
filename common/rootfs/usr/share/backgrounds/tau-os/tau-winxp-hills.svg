@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1920 1080" width="1920" height="1080">
+  <defs>
+    <linearGradient id="xpsky" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1d6fd6"/>
+      <stop offset="65%" stop-color="#60a9f6"/>
+      <stop offset="100%" stop-color="#cde6ff"/>
+    </linearGradient>
+    <linearGradient id="hillBack" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#4caf50"/>
+      <stop offset="100%" stop-color="#2e7d32"/>
+    </linearGradient>
+    <linearGradient id="hillFront" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#7cd63f"/>
+      <stop offset="55%" stop-color="#4da82c"/>
+      <stop offset="100%" stop-color="#2d7a1e"/>
+    </linearGradient>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#xpsky)"/>
+  <g fill="#ffffff" fill-opacity="0.78">
+    <ellipse cx="520" cy="210" rx="230" ry="52"/>
+    <ellipse cx="620" cy="185" rx="135" ry="52"/>
+    <ellipse cx="1420" cy="260" rx="260" ry="56"/>
+    <ellipse cx="1520" cy="235" rx="150" ry="54"/>
+  </g>
+  <path d="M0 640 Q 480 480, 980 610 T 1920 560 L 1920 1080 L 0 1080 Z" fill="url(#hillBack)"/>
+  <path d="M0 720 C 420 540, 880 620, 1340 720 C 1620 780, 1780 710, 1920 680 L 1920 1080 L 0 1080 Z" fill="url(#hillFront)"/>
+</svg>

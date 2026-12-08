@@ -383,15 +383,28 @@ fn cmd_theme(arg: Option<&str>) -> ExitCode {
 
     if arg == Some("status") {
         let cur = fs::read_to_string(&flag_path)
-            .unwrap_or_else(|_| "classic".to_string())
+            .unwrap_or_else(|_| "modern".to_string())
             .trim()
             .to_string();
         println!("Current TAU OS skin: {}", cur);
         return ExitCode::SUCCESS;
     }
 
+    if arg == Some("sources") {
+        println!("TAU OS Built-in Wallpapers (/usr/share/backgrounds/tau-os/):");
+        println!("  Modern/macOS : tau-wave.svg, tau-mac-aqua-blue.svg, tau-mac-os9-stripes.svg, tau-classic-dither.svg");
+        println!("  Old Skool Win: tau-win311-teal.svg, tau-win95-teal.svg, tau-win95-clouds.svg, tau-winxp-hills.svg\n");
+        println!("Community XFCE Theme & Icon Sources (extract to ~/.themes or ~/.icons):");
+        println!("  Xfce-Look.org (all XFCE themes/icons) : https://www.xfce-look.org/");
+        println!("  Chicago95     (Windows 95/98 pack)    : https://github.com/grassmunk/Chicago95");
+        println!("  xfce-winxp-tc (Windows XP Luna)       : https://github.com/rozniak/xfce-winxp-tc");
+        println!("  Platinum9     (Mac OS 8/9 Platinum)   : https://github.com/grassmunk/Platinum9");
+        println!("  WhiteSur      (Modern macOS GTK/Plank): https://github.com/vinceliuice/WhiteSur-gtk-theme");
+        return ExitCode::SUCCESS;
+    }
+
     let Some(raw) = arg else {
-        eprintln!("Usage: tau-ctl theme <modern|macos|classic|win311|status>");
+        eprintln!("Usage: tau-ctl theme <modern|macos|classic|win311|status|sources>");
         return ExitCode::FAILURE;
     };
     let Some(theme) = TauTheme::parse(raw) else {
@@ -499,7 +512,7 @@ fn print_usage() {
     println!("  tau-ctl detect                     Detect hardware and recommend TAU edition");
     println!("  tau-ctl doctor                     Check RAM, zRAM, Quad9 DNS, Vulkan, and Android helper");
     println!("  tau-ctl install <easy|pro>         Launch Easy (guided) or Pro (manual partition) installer");
-    println!("  tau-ctl theme <modern|macos|classic|win311|status>  Switch desktop style");
+    println!("  tau-ctl theme <modern|macos|classic|win311|status|sources>  Switch desktop style or list theme sources");
     println!("  tau-ctl simple-mode <on|off|status> Toggle Simple / Senior Mode");
     println!("  tau-ctl aios init [dir]            Initialize 4-Cs AIOS workspace in ~/AIOS");
     println!("  tau-ctl windows install            Install Bottles + Steam/Proton (x86_64, 8 GB+ RAM)");

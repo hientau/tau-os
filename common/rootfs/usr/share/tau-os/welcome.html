@@ -34,6 +34,8 @@
     background: #0d1720; color: var(--accent); padding: 2px 6px;
     border-radius: 6px; font-size: 12px;
   }
+  a { color: var(--accent2); text-decoration: none; }
+  a:hover { text-decoration: underline; }
   .foot { margin-top: 22px; font-size: 12px; color: var(--muted); text-align: center; }
 </style>
 </head>
@@ -63,6 +65,20 @@
     <div class="card">
       <h2>4. Optional Android Apps (.apk)</h2>
       <p>Need an Android app that has no web version? Run <code>sudo tau-android-setup install</code> to add Waydroid on demand.</p>
+    </div>
+    <div class="card">
+      <h2>5. Switch Look (macOS / Windows / Retro)</h2>
+      <p>Switch anytime with <code>tau-ctl theme macos</code> (Plank dock + traffic lights), <code>modern</code> (Windows-style + <code>Super+Arrows</code> snap), <code>classic</code> (Mac II), or <code>win311</code>. Built-in Old Skool wallpapers live in <code>/usr/share/backgrounds/tau-os/</code>.</p>
+    </div>
+    <div class="card">
+      <h2>6. Get More Themes &amp; Wallpapers</h2>
+      <p>Download community XFCE themes into <code>~/.themes</code> and icons into <code>~/.icons</code>:
+        <a href="https://www.xfce-look.org/" target="_blank" rel="noopener">Xfce-Look.org</a> ·
+        <a href="https://github.com/grassmunk/Chicago95" target="_blank" rel="noopener">Chicago95 (Win 95)</a> ·
+        <a href="https://github.com/grassmunk/Platinum9" target="_blank" rel="noopener">Platinum9 (Mac OS 9)</a> ·
+        <a href="https://github.com/vinceliuice/WhiteSur-gtk-theme" target="_blank" rel="noopener">WhiteSur (macOS)</a>.
+        Run <code>tau-ctl theme sources</code> for the full list.
+      </p>
     </div>
   </div>
 
