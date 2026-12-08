@@ -425,6 +425,15 @@
 
     <div class="panel">
       <div style="font-size:13px;font-weight:700;color:var(--accent);margin-bottom:8px" data-i18n="custom_heading">Customize USB First-Boot Options (writes tau-firstboot.json)</div>
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;font-size:13.5px;flex-wrap:wrap">
+        <label for="opt-skin" style="color:var(--text);font-weight:700" data-i18n="skin_label">Desktop Look (macOS vs. Windows):</label>
+        <select id="opt-skin" style="background:var(--surface-2);color:var(--text);border:1.5px solid var(--accent);border-radius:8px;padding:7px 12px;font-family:inherit;font-size:13px;font-weight:600">
+          <option value="modern">TAU Modern — Windows-style (Bottom Taskbar + Win Snap)</option>
+          <option value="macos">TAU macOS — macOS-style (Top Bar + Plank Dock + Traffic Lights)</option>
+          <option value="classic">TAU Classic II — Retro Macintosh II (Platinum + Pinstripes)</option>
+          <option value="win311">TAU Win 3.11 — Retro Workgroups (Cobalt + 3D Bevels)</option>
+        </select>
+      </div>
       <label class="check-row" style="margin-top:0">
         <input type="checkbox" id="opt-aios" />
         <span data-i18n="aios_opt"><strong>AIOS Starter Workspace</strong> — 4-Cs Markdown workspace, <code>/onboard</code>, <code>/audit</code> &amp; Wiki (recommended on 8 GB+ RAM).</span>
@@ -449,14 +458,6 @@
         <input type="checkbox" id="opt-apk" />
         <span data-i18n="apk_opt"><strong>Include Android APK helper (Waydroid)</strong> — optional 1-click installer for Android apps (off at boot to save RAM).</span>
       </label>
-      <div style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:13px">
-        <label for="opt-skin" style="color:var(--muted);font-weight:600" data-i18n="skin_label">Default Desktop Skin:</label>
-        <select id="opt-skin" style="background:var(--surface-2);color:var(--text);border:1px solid var(--border);border-radius:8px;padding:6px 10px;font-family:inherit;font-size:13px">
-          <option value="modern">TAU Modern (τ Wave)</option>
-          <option value="classic">TAU Classic II (Platinum)</option>
-          <option value="win311">TAU Win 3.11 (Teal)</option>
-        </select>
-      </div>
     </div>
 
     <div class="actions">

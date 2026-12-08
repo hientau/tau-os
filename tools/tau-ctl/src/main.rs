@@ -282,6 +282,7 @@ pub enum TauTheme {
     Classic,
     Win311,
     Modern,
+    MacOS,
 }
 
 impl TauTheme {
@@ -289,7 +290,8 @@ impl TauTheme {
         match s.trim().to_ascii_lowercase().as_str() {
             "classic" | "classic-ii" | "mac-classic" => Some(TauTheme::Classic),
             "win311" | "win-311" | "3.11" | "windows311" => Some(TauTheme::Win311),
-            "modern" | "dark" | "modern-dark" => Some(TauTheme::Modern),
+            "modern" | "dark" | "modern-dark" | "windows" => Some(TauTheme::Modern),
+            "macos" | "mac" | "mac-modern" | "darwin" => Some(TauTheme::MacOS),
             _ => None,
         }
     }
@@ -299,6 +301,7 @@ impl TauTheme {
             TauTheme::Classic => "classic",
             TauTheme::Win311 => "win311",
             TauTheme::Modern => "modern",
+            TauTheme::MacOS => "macos",
         }
     }
 
@@ -307,13 +310,14 @@ impl TauTheme {
             TauTheme::Classic => "TAU-Classic-II",
             TauTheme::Win311 => "TAU-Win311",
             TauTheme::Modern => "Arc-Dark",
+            TauTheme::MacOS => "TAU-MacOS",
         }
     }
 
     pub fn icon_theme(&self) -> &'static str {
         match self {
             TauTheme::Classic | TauTheme::Win311 => "Papirus-Light",
-            TauTheme::Modern => "Papirus-Dark",
+            TauTheme::Modern | TauTheme::MacOS => "Papirus-Dark",
         }
     }
 
@@ -321,14 +325,22 @@ impl TauTheme {
         match self {
             TauTheme::Classic => "/usr/share/backgrounds/tau-os/tau-classic-dither.svg",
             TauTheme::Win311 => "/usr/share/backgrounds/tau-os/tau-win311-teal.svg",
-            TauTheme::Modern => "/usr/share/backgrounds/tau-os/tau-wave.svg",
+            TauTheme::Modern | TauTheme::MacOS => "/usr/share/backgrounds/tau-os/tau-wave.svg",
         }
     }
 
     pub fn panel_position(&self) -> &'static str {
         match self {
-            TauTheme::Classic => "p=6;x=0;y=0", // Top menu bar (System 7 style)
-            TauTheme::Win311 | TauTheme::Modern => "p=8;x=0;y=0", // Bottom bar
+            TauTheme::Classic | TauTheme::MacOS => "p=6;x=0;y=0", // Top menu bar
+            TauTheme::Win311 | TauTheme::Modern => "p=8;x=0;y=0", // Bottom taskbar
+        }
+    }
+
+    pub fn panel_size(&self) -> &'static str {
+        match self {
+            TauTheme::Classic | TauTheme::MacOS => "28",
+            TauTheme::Win311 => "34",
+            TauTheme::Modern => "42",
         }
     }
 
@@ -337,6 +349,7 @@ impl TauTheme {
             TauTheme::Classic => "TAU-Classic-II",
             TauTheme::Win311 => "TAU-Win311",
             TauTheme::Modern => "Default",
+            TauTheme::MacOS => "TAU-MacOS",
         }
     }
 
@@ -344,14 +357,20 @@ impl TauTheme {
         match self {
             // Classic Mac II & Win 3.11: left square close box, right minimize/maximize
             TauTheme::Classic | TauTheme::Win311 => "C|HM",
-            // Modern: menu on left, minimize/maximize/close on right
+            // Modern macOS: left red/yellow/green traffic lights
+            TauTheme::MacOS => "CHM|",
+            // Modern Windows-style: menu on left, minimize/maximize/close on right
             TauTheme::Modern => "O|HMC",
         }
     }
 
+    pub fn uses_plank(&self) -> bool {
+        matches!(self, TauTheme::MacOS)
+    }
+
     pub fn dark_panel(&self) -> &'static str {
         match self {
-            TauTheme::Modern => "true",
+            TauTheme::Modern | TauTheme::MacOS => "true",
             TauTheme::Classic | TauTheme::Win311 => "false",
         }
     }
@@ -372,11 +391,11 @@ fn cmd_theme(arg: Option<&str>) -> ExitCode {
     }
 
     let Some(raw) = arg else {
-        eprintln!("Usage: tau-ctl theme <classic|win311|modern|status>");
+        eprintln!("Usage: tau-ctl theme <modern|macos|classic|win311|status>");
         return ExitCode::FAILURE;
     };
     let Some(theme) = TauTheme::parse(raw) else {
-        eprintln!("Unknown skin '{}'. Choose: classic, win311, or modern.", raw);
+        eprintln!("Unknown skin '{}'. Choose: modern (Windows-style), macos (Plank dock), classic (Mac II), or win311.", raw);
         return ExitCode::FAILURE;
     };
 
@@ -387,6 +406,7 @@ fn cmd_theme(arg: Option<&str>) -> ExitCode {
     run_xfconf("xfwm4", "/general/title_alignment", "string", "center");
     run_xfconf("xfce4-panel", "/panels/dark-mode", "bool", theme.dark_panel());
     run_xfconf("xfce4-panel", "/panels/panel-1/position", "string", theme.panel_position());
+    run_xfconf("xfce4-panel", "/panels/panel-1/size", "uint", theme.panel_size());
     for monitor in [
         "monitor0",
         "monitorrdp0",
@@ -412,6 +432,22 @@ fn cmd_theme(arg: Option<&str>) -> ExitCode {
         let _ = fs::create_dir_all(parent);
     }
     let _ = fs::write(&flag_path, format!("{}\n", theme.id()));
+    if let Ok(home) = env::var("HOME") {
+        let autostart = format!("{}/.config/autostart/tau-plank.desktop", home);
+        if theme.uses_plank() {
+            if let Some(parent) = Path::new(&autostart).parent() {
+                let _ = fs::create_dir_all(parent);
+            }
+            let _ = fs::write(
+                &autostart,
+                "[Desktop Entry]\nType=Application\nName=TAU macOS Dock (Plank)\nExec=plank\nOnlyShowIn=XFCE;\nX-GNOME-Autostart-enabled=true\n",
+            );
+            let _ = Command::new("sh").args(["-c", "pgrep -x plank >/dev/null || nohup plank >/dev/null 2>&1 &"]).status();
+        } else {
+            let _ = fs::remove_file(&autostart);
+            let _ = Command::new("pkill").args(["-x", "plank"]).status();
+        }
+    }
     let _ = Command::new("/usr/local/bin/tau-apply-wallpaper").status();
     println!(
         "[TAU OS] Skin switched to '{}' (GTK: {}, Wallpaper: {}).",
@@ -463,7 +499,7 @@ fn print_usage() {
     println!("  tau-ctl detect                     Detect hardware and recommend TAU edition");
     println!("  tau-ctl doctor                     Check RAM, zRAM, Quad9 DNS, Vulkan, and Android helper");
     println!("  tau-ctl install <easy|pro>         Launch Easy (guided) or Pro (manual partition) installer");
-    println!("  tau-ctl theme <classic|win311|modern|status>  Switch desktop skin");
+    println!("  tau-ctl theme <modern|macos|classic|win311|status>  Switch desktop style");
     println!("  tau-ctl simple-mode <on|off|status> Toggle Simple / Senior Mode");
     println!("  tau-ctl aios init [dir]            Initialize 4-Cs AIOS workspace in ~/AIOS");
     println!("  tau-ctl windows install            Install Bottles + Steam/Proton (x86_64, 8 GB+ RAM)");
@@ -574,7 +610,15 @@ mod tests {
         assert_eq!(m.gtk_theme(), "Arc-Dark");
         assert_eq!(m.xfwm_theme(), "Default");
         assert_eq!(m.button_layout(), "O|HMC");
+        assert!(!m.uses_plank());
         assert_eq!(m.dark_panel(), "true");
+
+        let mac = TauTheme::parse("macos").unwrap();
+        assert_eq!(mac.gtk_theme(), "TAU-MacOS");
+        assert_eq!(mac.xfwm_theme(), "TAU-MacOS");
+        assert_eq!(mac.button_layout(), "CHM|");
+        assert!(mac.uses_plank());
+        assert_eq!(mac.panel_position(), "p=6;x=0;y=0");
         assert_eq!(TauTheme::parse("unknown"), None);
     }
 }

@@ -8,6 +8,7 @@
     <property name="show_frame_shadow" type="bool" value="true"/>
     <property name="snap_to_border" type="bool" value="true"/>
     <property name="snap_to_windows" type="bool" value="true"/>
+    <property name="tile_on_move" type="bool" value="true"/>
     <property name="workspace_count" type="int" value="2"/>
   </property>
 </channel>

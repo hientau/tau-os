@@ -1,0 +1,55 @@
+/* TAU macOS — Sleek dark-slate macOS-inspired GTK3 theme (crisp with or without compositing) */
+@define-color theme_bg_color #1e232a;
+@define-color theme_fg_color #edf2f7;
+@define-color theme_base_color #15191f;
+@define-color theme_text_color #edf2f7;
+@define-color theme_selected_bg_color #0a84ff;
+@define-color theme_selected_fg_color #ffffff;
+@define-color borders #303843;
+
+* {
+  border-radius: 7px;
+}
+
+window, dialog, .background {
+  background-color: @theme_bg_color;
+  color: @theme_fg_color;
+}
+
+headerbar, .titlebar {
+  background-color: #252b34;
+  border-bottom: 1px solid #303843;
+  color: #edf2f7;
+  box-shadow: none;
+}
+
+button {
+  background-color: #2c333e;
+  color: #edf2f7;
+  border: 1px solid #3d4756;
+  border-radius: 7px;
+  padding: 5px 13px;
+}
+
+button:hover {
+  background-color: #36404e;
+}
+
+button.suggested-action {
+  background-color: #0a84ff;
+  border-color: #3898ff;
+  color: #ffffff;
+}
+
+entry, textview, treeview {
+  background-color: #15191f;
+  color: #edf2f7;
+  border: 1px solid #343d4a;
+}
+
+menubar, .xfce4-panel {
+  background-color: rgba(20, 25, 31, 0.92);
+  color: #edf2f7;
+  border-bottom: 1px solid #2b3340;
+  border-radius: 0px;
+}

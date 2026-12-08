@@ -71,10 +71,13 @@ for sf in glob.glob("common/rootfs/usr/share/backgrounds/tau-os/*.svg"):
 for css in (
     "common/rootfs/usr/share/themes/TAU-Classic-II/gtk-3.0/gtk.css",
     "common/rootfs/usr/share/themes/TAU-Win311/gtk-3.0/gtk.css",
+    "common/rootfs/usr/share/themes/TAU-MacOS/gtk-3.0/gtk.css",
     "common/rootfs/usr/share/themes/TAU-Classic-II/xfwm4/themerc",
     "common/rootfs/usr/share/themes/TAU-Win311/xfwm4/themerc",
+    "common/rootfs/usr/share/themes/TAU-MacOS/xfwm4/themerc",
     "common/rootfs/usr/share/themes/TAU-Classic-II/xfwm4/title-1-active.xpm",
     "common/rootfs/usr/share/themes/TAU-Win311/xfwm4/title-1-active.xpm",
+    "common/rootfs/usr/share/themes/TAU-MacOS/xfwm4/title-1-active.xpm",
 ):
     if not pathlib.Path(css).is_file():
         errors.append(f"Missing theme asset: {css}")

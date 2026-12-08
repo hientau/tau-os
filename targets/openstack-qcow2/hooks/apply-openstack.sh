@@ -27,7 +27,19 @@ exec startxfce4
 EOF
 chmod 644 /etc/skel/.xsession
 if [[ -f /etc/xrdp/xrdp.ini ]]; then
-  sed -i -E 's|^port=3389$|port=tcp://127.0.0.1:3389|' /etc/xrdp/xrdp.ini
+  sed -i -E \
+    -e 's|^port=3389$|port=tcp://127.0.0.1:3389|' \
+    -e 's|^tcp_nodelay=.*|tcp_nodelay=true|' \
+    -e 's|^#?tcp_send_buffer_bytes=.*|tcp_send_buffer_bytes=4194304|' \
+    -e 's|^max_bpp=.*|max_bpp=24|' \
+    -e 's|^crypt_level=.*|crypt_level=none|' \
+    /etc/xrdp/xrdp.ini
+fi
+if [[ -f /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml ]]; then
+  sed -i -E \
+    -e 's|name="use_compositing" type="bool" value="true"|name="use_compositing" type="bool" value="false"|' \
+    -e 's|name="show_frame_shadow" type="bool" value="true"|name="show_frame_shadow" type="bool" value="false"|' \
+    /etc/skel/.config/xfce4/xfconf/xfce-perchannel-xml/xfwm4.xml
 fi
 if getent passwd xrdp >/dev/null 2>&1 && getent group ssl-cert >/dev/null 2>&1; then
   usermod -aG ssl-cert xrdp || true

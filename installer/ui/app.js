@@ -23,7 +23,7 @@ const I18N = {
     novnc_opt: "<strong>Browser Remote Desktop (noVNC)</strong> — connect from any web browser tab without installing a client.",
     simple_opt: "<strong>Simple / Senior Mode by default</strong> — larger text, locked dock, scam-blocking browser.",
     apk_opt: "<strong>Include Android APK helper (Waydroid)</strong> — optional 1-click installer for Android apps (off at boot to save RAM).",
-    skin_label: "Default Desktop Skin:",
+    skin_label: "Desktop Look (macOS vs. Windows):",
     next: "Continue →", back: "← Back",
     h2: "Plug in a USB stick or SD card",
     sub2: "Use any 8 GB+ removable drive. Your computer's internal hard drive is hidden so it can never be erased by mistake.",
@@ -87,7 +87,7 @@ const I18N = {
     novnc_opt: "<strong>Bureau à distance navigateur (noVNC)</strong> — accès depuis n'importe quel navigateur sans rien installer.",
     simple_opt: "<strong>Mode Simple / Aînés par défaut</strong> — texte agrandi, barre verrouillée, protection anti-arnaque.",
     apk_opt: "<strong>Inclure l'assistant APK Android (Waydroid)</strong> — optionnel en 1 clic (désactivé au démarrage pour économiser la RAM).",
-    skin_label: "Thème par défaut :",
+    skin_label: "Style de bureau (macOS ou Windows) :",
     next: "Continuer →", back: "← Retour",
     h2: "Branchez une clé USB ou carte SD",
     sub2: "Utilisez une clé de 8 Go ou plus. Votre disque interne est masqué pour éviter toute erreur.",
@@ -151,7 +151,7 @@ const I18N = {
     novnc_opt: "<strong>Remote Desktop qua trình duyệt (noVNC)</strong> — kết nối trực tiếp từ trình duyệt không cần cài app.",
     simple_opt: "<strong>Bật sẵn Chế độ Đơn giản (người lớn tuổi)</strong> — chữ lớn, khóa thanh công cụ, chặn web lừa đảo.",
     apk_opt: "<strong>Thêm công cụ cài APK Android (Waydroid)</strong> — tùy chọn 1 chạm (tắt khi khởi động để tiết kiệm RAM).",
-    skin_label: "Giao diện mặc định:",
+    skin_label: "Kiểu giao diện (macOS hay Windows):",
     next: "Tiếp tục →", back: "← Quay lại",
     h2: "Cắm USB hoặc thẻ nhớ SD",
     sub2: "Dùng USB/SD từ 8 GB trở lên. Ổ cứng trong máy được ẩn hoàn toàn để không bao giờ xóa nhầm.",
@@ -265,6 +265,7 @@ function selectTarget(targetId) {
   selectedTarget = targetId;
   const aiosBox = document.getElementById("opt-aios");
   const rdpBox = document.getElementById("opt-rdp");
+  const skinSel = document.getElementById("opt-skin");
   if (targetId === "pc-full") {
     if (aiosBox) aiosBox.checked = true;
     if (rdpBox) rdpBox.checked = true;
@@ -272,6 +273,13 @@ function selectTarget(targetId) {
     if (aiosBox) aiosBox.checked = false;
     const winBox = document.getElementById("opt-windows");
     if (winBox) winBox.checked = false;
+  }
+  if (skinSel) {
+    if (targetId === "intel-mac" && skinSel.value === "modern") {
+      skinSel.value = "macos";
+    } else if (targetId !== "intel-mac" && skinSel.value === "macos") {
+      skinSel.value = "modern";
+    }
   }
   updateSelectedUI();
 }
