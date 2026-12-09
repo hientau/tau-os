@@ -1,0 +1,45 @@
+name: Build TAU OS SC8180X Snapdragon Bring-Up ISO
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "targets/arm64-sc8180x/**"
+      - "build/build-arm64-sc8180x-iso.sh"
+      - ".github/workflows/build-arm64-sc8180x-iso.yml"
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Build profile (public or personal)"
+        required: true
+        default: "public"
+        type: choice
+        options:
+          - public
+          - personal
+
+jobs:
+  build-sc8180x-iso:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build native arm64 tau-ctl binary
+        run: |
+          cd tools/tau-ctl
+          cargo build --release
+
+      - name: Build TAU OS SC8180X ARM64 ISO inside Debian Trixie container
+        run: |
+          chmod +x build/build-arm64-sc8180x-iso.sh
+          ./build/build-arm64-sc8180x-iso.sh --profile "${{ inputs.profile || 'public' }}" --out ./dist
+
+      - name: Upload SC8180X ARM64 ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tau-os-0.1-sc8180x-${{ inputs.profile || 'public' }}-arm64-iso
+          path: |
+            dist/tau-os-*-sc8180x-*-arm64.iso
+            dist/tau-os-*-sc8180x-*-arm64.iso.sha256
+          retention-days: 14

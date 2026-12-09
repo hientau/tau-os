@@ -1,0 +1,87 @@
+#!/usr/bin/env bash
+# Binary hook (runs inside binary/ before xorriso) to bundle mainline sc8180x DTBs
+# and generate a verbose multi-DTB UEFI GRUB menu for Qualcomm Snapdragon 8cx / 8cx Gen 2 bring-up.
+set -euo pipefail
+
+echo "[TAU OS SC8180X] Copying mainline Qualcomm sc8180x DTBs into live/dtbs/..."
+mkdir -p live/dtbs boot/grub
+
+FOUND=0
+for dtb in ../chroot/usr/lib/linux-image-*/qcom/sc8180x-*.dtb ../chroot/boot/dtbs/*/qcom/sc8180x-*.dtb; do
+  if [[ -f "$dtb" ]]; then
+    cp -v "$dtb" live/dtbs/
+    FOUND=$((FOUND + 1))
+  fi
+done
+
+if [[ "$FOUND" -eq 0 ]]; then
+  echo "FATAL: No sc8180x-*.dtb files found in chroot!" >&2
+  find ../chroot/usr/lib/linux-image-* -maxdepth 3 -name '*sc8180*' 2>/dev/null || true
+  exit 1
+fi
+
+VMLINUZ=""
+for f in live/vmlinuz*; do
+  if [[ -f "$f" ]]; then VMLINUZ="$f"; break; fi
+done
+INITRD=""
+for f in live/initrd.img*; do
+  if [[ -f "$f" ]]; then INITRD="$f"; break; fi
+done
+if [[ -z "$VMLINUZ" || -z "$INITRD" ]]; then
+  echo "FATAL: Could not locate live/vmlinuz* or live/initrd.img*" >&2
+  ls -la live/
+  exit 1
+fi
+
+FLEX_DTB="/live/dtbs/sc8180x-lenovo-flex-5g.dtb"
+PRIMUS_DTB="/live/dtbs/sc8180x-primus.dtb"
+BASE_ARGS="boot=live components locales=en_CA.UTF-8 clk_ignore_unused pd_ignore_unused efi=novamap earlycon=efifb console=tty0 keep_bootcon loglevel=7"
+
+cat > boot/grub/grub.cfg <<EOF
+set default=0
+set timeout=15
+insmod all_video
+insmod gfxterm
+insmod png
+set gfxmode=auto
+set gfxpayload=keep
+terminal_output console
+
+menuentry "1. TAU OS SC8180X — Lenovo Flex 5G DTB (Verbose Bring-Up)" {
+    echo "Loading Qualcomm SC8180X Lenovo Flex 5G DTB..."
+    linux /${VMLINUZ} ${BASE_ARGS}
+    initrd /${INITRD}
+    devicetree ${FLEX_DTB}
+}
+
+menuentry "2. TAU OS SC8180X — Qualcomm Primus Reference DTB (Verbose)" {
+    echo "Loading Qualcomm SC8180X Primus Reference DTB..."
+    linux /${VMLINUZ} ${BASE_ARGS}
+    initrd /${INITRD}
+    devicetree ${PRIMUS_DTB}
+}
+
+menuentry "3. TAU OS SC8180X — Safe Framebuffer / No-GPU + Flex 5G DTB" {
+    echo "Loading Qualcomm SC8180X Safe Framebuffer (Flex 5G DTB)..."
+    linux /${VMLINUZ} ${BASE_ARGS} nomodeset iommu.passthrough=1 arm-smmu.disable_bypass=0
+    initrd /${INITRD}
+    devicetree ${FLEX_DTB}
+}
+
+menuentry "4. TAU OS SC8180X — Safe Framebuffer / No-GPU + Primus DTB" {
+    echo "Loading Qualcomm SC8180X Safe Framebuffer (Primus DTB)..."
+    linux /${VMLINUZ} ${BASE_ARGS} nomodeset iommu.passthrough=1 arm-smmu.disable_bypass=0
+    initrd /${INITRD}
+    devicetree ${PRIMUS_DTB}
+}
+
+menuentry "5. TAU OS ARM64 — Verbose ACPI Debug (No DTB)" {
+    echo "Booting ARM64 with UEFI ACPI verbose debug..."
+    linux /${VMLINUZ} boot=live components locales=en_CA.UTF-8 efi=novamap earlycon=efifb console=tty0 keep_bootcon loglevel=7
+    initrd /${INITRD}
+}
+EOF
+
+echo "[TAU OS SC8180X] Generated boot/grub/grub.cfg with ${FOUND} SC8180X DTBs:"
+ls -lh live/dtbs/

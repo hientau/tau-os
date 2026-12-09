@@ -1,0 +1,38 @@
+# TAU OS Experimental Qualcomm SC8180X (Snapdragon 8cx / 8cx Gen 2) ARM64 UEFI Bring-Up packages (Debian Trixie)
+
+# Live graphical installer & UEFI boot support
+calamares
+calamares-settings-debian
+zenity
+grub-efi-arm64
+efibootmgr
+
+# Qualcomm SoC, Wi-Fi & Mesa Adreno graphics
+firmware-linux
+firmware-linux-nonfree
+firmware-qcom-soc
+firmware-atheros
+firmware-misc-nonfree
+mesa-va-drivers
+mesa-vulkan-drivers
+
+# Hardware bring-up & DTB / ACPI / I2C diagnostics
+device-tree-compiler
+acpica-tools
+i2c-tools
+evtest
+usbutils
+pciutils
+rfkill
+
+# TAU Full utilities
+openssh-server
+xrdp
+xorgxrdp
+novnc
+websockify
+tlp
+btop
+ufw
+git
+python3
