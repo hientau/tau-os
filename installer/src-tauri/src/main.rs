@@ -94,6 +94,112 @@ struct ManifestEdition {
     sha256: String,
 }
 
+/// Parse `\\.\PhysicalDriveN` into disk number `N`.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+fn parse_windows_disk_number(drive_id: &str) -> Result<u32, String> {
+    drive_id
+        .strip_prefix(r"\\.\PhysicalDrive")
+        .ok_or_else(|| format!("Invalid Windows removable drive id: {drive_id}"))?
+        .parse::<u32>()
+        .map_err(|_| format!("Invalid disk number in {drive_id}"))
+}
+
+/// Build a safe diskpart script that brings a removable disk online, clears readonly, and wipes partitions.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+fn build_diskpart_clean_script(disk_num: u32) -> String {
+    format!(
+        "select disk {disk_num}\r\nonline disk noerr\r\nattributes disk clear readonly noerr\r\nclean\r\nrescan\r\n"
+    )
+}
+
+/// Round `len` up to the next multiple of `sector` (4096 bytes covers both 512e and 4Kn USB drives).
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+fn align_sector_size(len: usize, sector: usize) -> usize {
+    if len == 0 || sector == 0 {
+        return 0;
+    }
+    ((len + sector - 1) / sector) * sector
+}
+
+/// Format a human-friendly Windows USB label including drive letters, partition state, and read-only status.
+#[cfg_attr(not(target_os = "windows"), allow(dead_code))]
+fn format_windows_drive_label(
+    name: &str,
+    letters: &[String],
+    partition_style: &str,
+    is_readonly: bool,
+) -> String {
+    let base = if name.trim().is_empty() {
+        "USB Drive"
+    } else {
+        name.trim()
+    };
+    let tag = if !letters.is_empty() {
+        letters.join(", ")
+    } else if !partition_style.trim().is_empty() {
+        partition_style.trim().to_string()
+    } else {
+        "RAW".to_string()
+    };
+    let ro = if is_readonly { " • Read-Only" } else { "" };
+    format!("{base} [{tag}{ro}]")
+}
+
+/// Read back written bytes from the USB device and verify SHA-256 matches the source ISO.
+#[cfg(any(target_os = "windows", target_os = "macos", test))]
+fn verify_written_stream_sha256<R: Read + std::io::Seek>(
+    reader: &mut R,
+    total_bytes: u64,
+    expected_sha256: &str,
+    mut on_progress: impl FnMut(u64, f64),
+) -> Result<String, String> {
+    reader
+        .seek(std::io::SeekFrom::Start(0))
+        .map_err(|e| format!("Could not rewind USB drive for verification: {e}"))?;
+    let mut hasher = Sha256::new();
+    const CHUNK: usize = 1024 * 1024;
+    let mut buf = vec![0u8; CHUNK];
+    let mut verified: u64 = 0;
+    let started = Instant::now();
+
+    while verified < total_bytes {
+        let remaining = (total_bytes - verified) as usize;
+        let to_hash = remaining.min(CHUNK);
+        // Sector-aligned read size for Windows raw PhysicalDrive / macOS rdisk
+        let to_read = align_sector_size(to_hash, 4096).min(CHUNK);
+        let mut got = 0usize;
+        while got < to_read {
+            let n = reader
+                .read(&mut buf[got..to_read])
+                .map_err(|e| format!("USB verification read error at {verified} bytes: {e}"))?;
+            if n == 0 {
+                break;
+            }
+            got += n;
+        }
+        if got < to_hash {
+            return Err(format!(
+                "USB verification read ended early at {} / {} bytes.",
+                verified + got as u64,
+                total_bytes
+            ));
+        }
+        hasher.update(&buf[..to_hash]);
+        verified += to_hash as u64;
+        let mb = verified as f64 / (1024.0 * 1024.0);
+        let speed = mb / started.elapsed().as_secs_f64().max(0.2);
+        on_progress(verified, speed);
+    }
+
+    let actual = hex::encode(hasher.finalize());
+    if !actual.eq_ignore_ascii_case(expected_sha256) {
+        return Err(format!(
+            "USB post-write verification FAILED! Expected SHA-256 {expected_sha256}, but USB read-back returned {actual}. Try another USB drive."
+        ));
+    }
+    Ok(actual)
+}
+
 /// Map UI target card IDs to release manifest edition IDs & default filenames.
 fn target_image_spec(target: &str) -> (&'static str, &'static str) {
     match target {
@@ -343,7 +449,39 @@ fn list_removable_drives() -> Result<Vec<RemovableDrive>, String> {
 
     #[cfg(target_os = "windows")]
     {
-        let ps = "Get-Disk | Where-Object { $_.BusType -in @('USB','SD') -and -not $_.IsSystem -and -not $_.IsBoot } | Select-Object Number,FriendlyName,Size,BusType | ConvertTo-Json -Compress";
+        let ps = r#"
+$ErrorActionPreference = 'SilentlyContinue'
+$disks = @(Get-Disk | Where-Object { $_.BusType -in @('USB','SD','MMC') -and -not $_.IsSystem -and -not $_.IsBoot -and $_.Size -gt 0 })
+$out = @()
+foreach ($d in $disks) {
+  $letters = @(Get-Partition -DiskNumber $d.Number | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):" })
+  $out += [PSCustomObject]@{
+    Number = [uint64]$d.Number
+    FriendlyName = [string]$d.FriendlyName
+    Size = [uint64]$d.Size
+    BusType = [string]$d.BusType
+    PartitionStyle = [string]$d.PartitionStyle
+    IsReadOnly = [bool]$d.IsReadOnly
+    Letters = $letters
+  }
+}
+if ($out.Count -eq 0) {
+  $bootNums = @(Get-Partition | Where-Object { $_.IsBoot -or $_.IsSystem } | Select-Object -ExpandProperty DiskNumber -Unique)
+  $wmi = @(Get-CimInstance Win32_DiskDrive | Where-Object { $_.InterfaceType -eq 'USB' -and $_.Size -gt 0 -and ($bootNums -notcontains $_.Index) })
+  foreach ($w in $wmi) {
+    $out += [PSCustomObject]@{
+      Number = [uint64]$w.Index
+      FriendlyName = [string]$w.Model
+      Size = [uint64]$w.Size
+      BusType = 'USB'
+      PartitionStyle = 'RAW'
+      IsReadOnly = $false
+      Letters = @()
+    }
+  }
+}
+if ($out.Count -gt 0) { $out | ConvertTo-Json -Compress -Depth 4 }
+"#;
         let mut cmd = Command::new("powershell");
         cmd.args(["-NoProfile", "-Command", ps]);
         hide_window(&mut cmd);
@@ -369,11 +507,27 @@ fn list_removable_drives() -> Result<Vec<RemovableDrive>, String> {
                 .unwrap_or("USB Drive");
             let bytes = d.get("Size").and_then(|v| v.as_u64()).unwrap_or(0);
             let bus = d.get("BusType").and_then(|v| v.as_str()).unwrap_or("USB");
+            let style = d
+                .get("PartitionStyle")
+                .and_then(|v| v.as_str())
+                .unwrap_or("RAW");
+            let is_readonly = d
+                .get("IsReadOnly")
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            let letters: Vec<String> = match d.get("Letters") {
+                Some(serde_json::Value::Array(arr)) => arr
+                    .iter()
+                    .filter_map(|v| v.as_str().map(str::to_string))
+                    .collect(),
+                Some(serde_json::Value::String(s)) if !s.is_empty() => vec![s.clone()],
+                _ => Vec::new(),
+            };
             drives.push(RemovableDrive {
                 id: format!(r"\\.\PhysicalDrive{}", num),
-                label: name.to_string(),
+                label: format_windows_drive_label(name, &letters, style, is_readonly),
                 size_gb: (bytes as f64) / 1_000_000_000.0,
-                bus: bus.to_string(),
+                bus: format!("{bus} • {style}"),
                 is_removable: true,
             });
         }
@@ -640,46 +794,306 @@ fn download_with_progress(
 }
 
 #[cfg(target_os = "windows")]
+mod win32_raw {
+    use std::ffi::c_void;
+    use std::os::windows::ffi::OsStrExt;
+    use std::ptr::null_mut;
+    use std::thread;
+    use std::time::Duration;
+
+    pub type Handle = *mut c_void;
+    pub const INVALID_HANDLE_VALUE: Handle = -1isize as Handle;
+
+    const GENERIC_READ: u32 = 0x8000_0000;
+    const GENERIC_WRITE: u32 = 0x4000_0000;
+    const FILE_SHARE_READ: u32 = 0x0000_0001;
+    const FILE_SHARE_WRITE: u32 = 0x0000_0002;
+    const OPEN_EXISTING: u32 = 3;
+    const FILE_ATTRIBUTE_NORMAL: u32 = 0x0000_0080;
+
+    pub const FILE_FLAG_WRITE_THROUGH: u32 = 0x8000_0000;
+    pub const FSCTL_LOCK_VOLUME: u32 = 0x0009_0018;
+    pub const FSCTL_DISMOUNT_VOLUME: u32 = 0x0009_0020;
+    pub const FSCTL_ALLOW_EXTENDED_DASD_IO: u32 = 0x0009_0083;
+    pub const IOCTL_DISK_UPDATE_PROPERTIES: u32 = 0x0007_0140;
+
+    #[link(name = "kernel32")]
+    extern "system" {
+        fn CreateFileW(
+            lp_file_name: *const u16,
+            dw_desired_access: u32,
+            dw_share_mode: u32,
+            lp_security_attributes: *mut c_void,
+            dw_creation_disposition: u32,
+            dw_flags_and_attributes: u32,
+            h_template_file: Handle,
+        ) -> Handle;
+
+        fn DeviceIoControl(
+            h_device: Handle,
+            dw_io_control_code: u32,
+            lp_in_buffer: *mut c_void,
+            n_in_buffer_size: u32,
+            lp_out_buffer: *mut c_void,
+            n_out_buffer_size: u32,
+            lp_bytes_returned: *mut u32,
+            lp_overlapped: *mut c_void,
+        ) -> i32;
+
+        fn CloseHandle(h_object: Handle) -> i32;
+    }
+
+    pub struct LockedVolumes {
+        handles: Vec<Handle>,
+    }
+
+    impl Drop for LockedVolumes {
+        fn drop(&mut self) {
+            for h in self.handles.drain(..) {
+                if !h.is_null() && h != INVALID_HANDLE_VALUE {
+                    unsafe {
+                        CloseHandle(h);
+                    }
+                }
+            }
+        }
+    }
+
+    pub fn ioctl_no_data(handle: Handle, code: u32) -> bool {
+        let mut returned: u32 = 0;
+        unsafe {
+            DeviceIoControl(
+                handle,
+                code,
+                null_mut(),
+                0,
+                null_mut(),
+                0,
+                &mut returned,
+                null_mut(),
+            ) != 0
+        }
+    }
+
+    pub fn lock_and_dismount_volumes(paths: &[String], keep_open: bool) -> LockedVolumes {
+        let mut kept = Vec::new();
+        for p in paths {
+            let trimmed = p.trim().trim_end_matches('\\');
+            if trimmed.is_empty() {
+                continue;
+            }
+            let wide: Vec<u16> = std::ffi::OsStr::new(trimmed)
+                .encode_wide()
+                .chain(std::iter::once(0))
+                .collect();
+            let h = unsafe {
+                CreateFileW(
+                    wide.as_ptr(),
+                    GENERIC_READ | GENERIC_WRITE,
+                    FILE_SHARE_READ | FILE_SHARE_WRITE,
+                    null_mut(),
+                    OPEN_EXISTING,
+                    FILE_ATTRIBUTE_NORMAL,
+                    null_mut(),
+                )
+            };
+            if h.is_null() || h == INVALID_HANDLE_VALUE {
+                continue;
+            }
+            for _ in 0..5 {
+                if ioctl_no_data(h, FSCTL_LOCK_VOLUME) {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(200));
+            }
+            let _ = ioctl_no_data(h, FSCTL_DISMOUNT_VOLUME);
+            if keep_open {
+                kept.push(h);
+            } else {
+                unsafe {
+                    CloseHandle(h);
+                }
+            }
+        }
+        LockedVolumes { handles: kept }
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn is_windows_admin() -> bool {
+    let ps = "([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)";
+    let mut cmd = Command::new("powershell");
+    cmd.args(["-NoProfile", "-Command", ps]);
+    hide_window(&mut cmd);
+    cmd.output()
+        .map(|o| String::from_utf8_lossy(&o.stdout).trim().eq_ignore_ascii_case("True"))
+        .unwrap_or(false)
+}
+
+#[cfg(target_os = "windows")]
+fn list_windows_disk_volume_paths(disk_num: u32) -> Vec<String> {
+    let ps = format!(
+        r#"
+$ErrorActionPreference = 'SilentlyContinue'
+$paths = New-Object System.Collections.Generic.List[string]
+Get-Partition -DiskNumber {disk_num} | ForEach-Object {{
+  if ($_.DriveLetter) {{ $paths.Add("\\.\$($_.DriveLetter):") }}
+  $v = Get-Volume -Partition $_
+  if ($v -and $v.UniqueId) {{ $paths.Add($v.UniqueId.TrimEnd('\')) }}
+}}
+$paths | Select-Object -Unique | ForEach-Object {{ Write-Output $_ }}
+"#
+    );
+    let mut cmd = Command::new("powershell");
+    cmd.args(["-NoProfile", "-Command", &ps]);
+    hide_window(&mut cmd);
+    match cmd.output() {
+        Ok(out) => String::from_utf8_lossy(&out.stdout)
+            .lines()
+            .map(|l| l.trim().to_string())
+            .filter(|l| !l.is_empty())
+            .collect(),
+        Err(_) => Vec::new(),
+    }
+}
+
+#[cfg(target_os = "windows")]
+fn prepare_windows_usb_disk(
+    app: &tauri::AppHandle,
+    disk_num: u32,
+) -> Result<(win32_raw::LockedVolumes, String), String> {
+    if !is_windows_admin() {
+        return Err(
+            "Administrator privileges are required to prepare and flash a USB drive. Close TAU OS Installer, right-click it, and choose 'Run as administrator'."
+                .into(),
+        );
+    }
+
+    // 1. Bring disk online, clear software readonly flag, and remove drive letters so Explorer releases handles
+    emit_progress(
+        app,
+        "Preparing USB disk (dismounting volumes)…",
+        55,
+        format!("Disk {disk_num}: releasing drive letters and checking write access"),
+    );
+    let prep_ps = format!(
+        r#"
+$ErrorActionPreference = 'SilentlyContinue'
+Set-Disk -Number {disk_num} -IsOffline $false
+Set-Disk -Number {disk_num} -IsReadOnly $false
+Get-Partition -DiskNumber {disk_num} | Where-Object {{ $_.DriveLetter }} | ForEach-Object {{
+  Remove-PartitionAccessPath -DiskNumber {disk_num} -PartitionNumber $_.PartitionNumber -AccessPath "$($_.DriveLetter):\"
+}}
+$d = Get-Disk -Number {disk_num}
+if ($d -and $d.IsReadOnly) {{ Write-Output 'READONLY' }}
+"#
+    );
+    let mut prep_cmd = Command::new("powershell");
+    prep_cmd.args(["-NoProfile", "-Command", &prep_ps]);
+    hide_window(&mut prep_cmd);
+    if let Ok(out) = prep_cmd.output() {
+        if String::from_utf8_lossy(&out.stdout).contains("READONLY") {
+            return Err(format!(
+                "USB Disk {disk_num} is hardware write-protected (Read-Only). Check any physical lock switch on the USB/SD adapter or try another USB drive."
+            ));
+        }
+    }
+
+    // 2. Lock & dismount all currently mounted volumes via Win32 DeviceIoControl, then release before diskpart
+    let pre_volumes = list_windows_disk_volume_paths(disk_num);
+    let _ = win32_raw::lock_and_dismount_volumes(&pre_volumes, false);
+
+    // 3. Clean partition table with diskpart so Windows drops all filesystem extents before sector 0 writes
+    emit_progress(
+        app,
+        "Preparing USB disk (cleaning partitions)…",
+        57,
+        format!("Disk {disk_num}: running diskpart clean"),
+    );
+    let script_path = std::env::temp_dir().join(format!(
+        "tau-diskpart-{}-{}.txt",
+        disk_num,
+        std::process::id()
+    ));
+    let script_body = build_diskpart_clean_script(disk_num);
+    fs::write(&script_path, &script_body)
+        .map_err(|e| format!("Failed to write diskpart script: {e}"))?;
+
+    let mut dp_cmd = Command::new("diskpart");
+    dp_cmd.args(["/s", &script_path.to_string_lossy()]);
+    hide_window(&mut dp_cmd);
+    let dp_out = dp_cmd
+        .output()
+        .map_err(|e| format!("Failed to run diskpart on Disk {disk_num}: {e}"))?;
+    let _ = fs::remove_file(&script_path);
+
+    let dp_log = format!(
+        "{} {}",
+        String::from_utf8_lossy(&dp_out.stdout).trim(),
+        String::from_utf8_lossy(&dp_out.stderr).trim()
+    )
+    .trim()
+    .to_string();
+
+    // Give Windows PnP / Virtual Disk Service a moment to drop old partition objects
+    thread::sleep(Duration::from_millis(1200));
+
+    // Belt-and-suspenders: ensure disk is online and writable after diskpart
+    let mut online_cmd = Command::new("powershell");
+    online_cmd.args([
+        "-NoProfile",
+        "-Command",
+        &format!(
+            "Set-Disk -Number {disk_num} -IsOffline $false -ErrorAction SilentlyContinue; Set-Disk -Number {disk_num} -IsReadOnly $false -ErrorAction SilentlyContinue"
+        ),
+    ]);
+    hide_window(&mut online_cmd);
+    let _ = online_cmd.output();
+
+    // 4. Hold Win32 FSCTL_LOCK_VOLUME + FSCTL_DISMOUNT_VOLUME on any remaining volumes for the duration of the write
+    emit_progress(
+        app,
+        "USB disk ready — opening raw device…",
+        59,
+        format!(r"\\.\PhysicalDrive{disk_num}"),
+    );
+    let post_volumes = list_windows_disk_volume_paths(disk_num);
+    let locked_guard = win32_raw::lock_and_dismount_volumes(&post_volumes, true);
+    Ok((locked_guard, dp_log))
+}
+
+#[cfg(target_os = "windows")]
 fn write_image_to_removable_drive(
     app: &tauri::AppHandle,
     image_path: &Path,
     drive_id: &str,
+    expected_sha256: &str,
 ) -> Result<u64, String> {
-    let disk_num: u32 = drive_id
-        .strip_prefix(r"\\.\PhysicalDrive")
-        .ok_or_else(|| format!("Invalid Windows removable drive id: {drive_id}"))?
-        .parse()
-        .map_err(|_| format!("Invalid disk number in {drive_id}"))?;
+    use std::os::windows::fs::OpenOptionsExt;
+    use std::os::windows::io::AsRawHandle;
 
-    emit_progress(app, "Clearing removable USB partitions…", 58, format!("Disk {disk_num}"));
-    let ps = format!(
-        "Clear-Disk -Number {disk_num} -RemoveData -RemoveOEM -Confirm:$false -ErrorAction Stop"
-    );
-    let mut clear_cmd = Command::new("powershell");
-    clear_cmd.args(["-NoProfile", "-Command", &ps]);
-    hide_window(&mut clear_cmd);
-    let clear_out = clear_cmd
-        .output()
-        .map_err(|e| format!("Failed to prepare USB disk {disk_num}: {e}"))?;
-    if !clear_out.status.success() {
-        let err = String::from_utf8_lossy(&clear_out.stderr);
-        if err.to_ascii_lowercase().contains("access") || err.to_ascii_lowercase().contains("permission") {
-            return Err("Administrator privileges are required to flash a USB drive. Close TAU OS Installer, right-click it, and choose 'Run as administrator'.".into());
-        }
-        // If disk is already uninitialized/RAW, Clear-Disk may report already clear; continue to raw open check.
-    }
+    let disk_num = parse_windows_disk_number(drive_id)?;
+    let (_locked_volumes, dp_log) = prepare_windows_usb_disk(app, disk_num)?;
 
-    let mut dst = OpenOptions::new().write(true).open(drive_id).map_err(|e| {
-        if e.kind() == std::io::ErrorKind::PermissionDenied || e.raw_os_error() == Some(5) {
-            "Administrator privileges are required to write to the USB drive. Close TAU OS Installer, right-click it, and choose 'Run as administrator'.".to_string()
-        } else {
-            format!("Could not open {drive_id} for raw writing: {e}")
-        }
-    })?;
+    let mut dst = OpenOptions::new()
+        .read(true)
+        .write(true)
+        .custom_flags(win32_raw::FILE_FLAG_WRITE_THROUGH)
+        .open(drive_id)
+        .map_err(|e| {
+            if e.kind() == std::io::ErrorKind::PermissionDenied || e.raw_os_error() == Some(5) {
+                "Administrator privileges are required to write to the USB drive. Close TAU OS Installer, right-click it, and choose 'Run as administrator'.".to_string()
+            } else {
+                format!("Could not open {drive_id} for raw writing: {e}")
+            }
+        })?;
+
+    let raw_handle = dst.as_raw_handle() as win32_raw::Handle;
+    let _ = win32_raw::ioctl_no_data(raw_handle, win32_raw::FSCTL_ALLOW_EXTENDED_DASD_IO);
 
     let total = fs::metadata(image_path).map_err(|e| e.to_string())?.len();
     let mut src = BufReader::new(File::open(image_path).map_err(|e| e.to_string())?);
-    const CHUNK: usize = 1024 * 1024; // 1 MiB (multiple of 512-byte sectors)
+    const CHUNK: usize = 1024 * 1024; // 1 MiB (multiple of both 512-byte and 4096-byte sectors)
     let mut buf = vec![0u8; CHUNK];
     let mut written: u64 = 0;
     let started = Instant::now();
@@ -696,16 +1110,23 @@ fn write_image_to_removable_drive(
         if filled == 0 {
             break;
         }
-        // Pad final write to 512-byte sector boundary required by Windows raw PhysicalDrive writes
-        let aligned = ((filled + 511) / 512) * 512;
+        // Pad final write to 4096-byte sector boundary (safe for both 512e and 4Kn USB drives)
+        let aligned = align_sector_size(filled, 4096);
         if aligned > filled {
             buf[filled..aligned].fill(0);
         }
-        dst.write_all(&buf[..aligned])
-            .map_err(|e| format!("USB write error at {written} bytes: {e}"))?;
+        dst.write_all(&buf[..aligned]).map_err(|e| {
+            if e.raw_os_error() == Some(5) {
+                format!(
+                    "USB write error at {written} bytes: {e}. Windows blocked raw access — close any File Explorer/antivirus window using this USB, check for a physical write-protect switch, or allow TAU OS Installer in Windows Security Controlled Folder Access. (diskpart: {dp_log})"
+                )
+            } else {
+                format!("USB write error at {written} bytes: {e}")
+            }
+        })?;
         written += filled as u64;
 
-        let pct = (60 + ((written as f64 / total.max(1) as f64) * 35.0) as u8).min(95);
+        let pct = (60 + ((written as f64 / total.max(1) as f64) * 22.0) as u8).min(82);
         let mb = written as f64 / (1024.0 * 1024.0);
         let speed = mb / started.elapsed().as_secs_f64().max(0.2);
         emit_progress(
@@ -716,8 +1137,43 @@ fn write_image_to_removable_drive(
         );
     }
 
+    emit_progress(
+        app,
+        "Flushing USB buffers before verification…",
+        83,
+        format!("Disk {disk_num}"),
+    );
     dst.flush().map_err(|e| e.to_string())?;
     let _ = dst.sync_all();
+
+    emit_progress(
+        app,
+        "Verifying USB write (SHA-256 read-back)…",
+        84,
+        format!("0.0 / {:.1} MB", total as f64 / (1024.0 * 1024.0)),
+    );
+    verify_written_stream_sha256(&mut dst, total, expected_sha256, |verified, speed| {
+        let pct = (84 + ((verified as f64 / total.max(1) as f64) * 14.0) as u8).min(98);
+        emit_progress(
+            app,
+            "Verifying USB write (SHA-256 read-back)…",
+            pct,
+            format!(
+                "{:.1} / {:.1} MB ({:.1} MB/s)",
+                verified as f64 / (1024.0 * 1024.0),
+                total as f64 / (1024.0 * 1024.0),
+                speed
+            ),
+        );
+    })?;
+
+    emit_progress(
+        app,
+        "Updating USB partition table…",
+        99,
+        format!("Verified SHA-256 on Disk {disk_num}"),
+    );
+    let _ = win32_raw::ioctl_no_data(raw_handle, win32_raw::IOCTL_DISK_UPDATE_PROPERTIES);
     Ok(written)
 }
 
@@ -726,6 +1182,7 @@ fn write_image_to_removable_drive(
     app: &tauri::AppHandle,
     image_path: &Path,
     drive_id: &str,
+    expected_sha256: &str,
 ) -> Result<u64, String> {
     emit_progress(app, "Unmounting external USB drive…", 58, drive_id.to_string());
     let unmount = Command::new("diskutil")
@@ -740,7 +1197,7 @@ fn write_image_to_removable_drive(
     }
 
     let raw_dev = drive_id.replacen("/dev/disk", "/dev/rdisk", 1);
-    let mut dst = OpenOptions::new().write(true).open(&raw_dev).map_err(|e| {
+    let mut dst = OpenOptions::new().read(true).write(true).open(&raw_dev).map_err(|e| {
         if e.kind() == std::io::ErrorKind::PermissionDenied {
             format!("Root privileges required to write {raw_dev}. Run: sudo dd if=\"{}\" of={raw_dev} bs=4m status=progress", image_path.display())
         } else {
@@ -753,13 +1210,24 @@ fn write_image_to_removable_drive(
     let mut buf = vec![0u8; 1024 * 1024];
     let mut written: u64 = 0;
     loop {
-        let n = src.read(&mut buf).map_err(|e| e.to_string())?;
-        if n == 0 {
+        let mut filled = 0usize;
+        while filled < buf.len() {
+            let n = src.read(&mut buf[filled..]).map_err(|e| e.to_string())?;
+            if n == 0 {
+                break;
+            }
+            filled += n;
+        }
+        if filled == 0 {
             break;
         }
-        dst.write_all(&buf[..n]).map_err(|e| e.to_string())?;
-        written += n as u64;
-        let pct = (60 + ((written as f64 / total.max(1) as f64) * 35.0) as u8).min(95);
+        let aligned = align_sector_size(filled, 4096);
+        if aligned > filled {
+            buf[filled..aligned].fill(0);
+        }
+        dst.write_all(&buf[..aligned]).map_err(|e| e.to_string())?;
+        written += filled as u64;
+        let pct = (60 + ((written as f64 / total.max(1) as f64) * 22.0) as u8).min(82);
         emit_progress(
             app,
             "Writing TAU OS to USB drive…",
@@ -768,6 +1236,22 @@ fn write_image_to_removable_drive(
         );
     }
     dst.flush().map_err(|e| e.to_string())?;
+    let _ = dst.sync_all();
+
+    verify_written_stream_sha256(&mut dst, total, expected_sha256, |verified, speed| {
+        let pct = (84 + ((verified as f64 / total.max(1) as f64) * 14.0) as u8).min(98);
+        emit_progress(
+            app,
+            "Verifying USB write (SHA-256 read-back)…",
+            pct,
+            format!(
+                "{:.1} / {:.1} MB ({:.1} MB/s)",
+                verified as f64 / 1_048_576.0,
+                total as f64 / 1_048_576.0,
+                speed
+            ),
+        );
+    })?;
     Ok(written)
 }
 
@@ -776,23 +1260,32 @@ fn write_image_to_removable_drive(
     app: &tauri::AppHandle,
     image_path: &Path,
     drive_id: &str,
+    expected_sha256: &str,
 ) -> Result<u64, String> {
-    emit_progress(app, "Writing TAU OS to USB drive (pkexec)…", 65, drive_id.to_string());
+    emit_progress(
+        app,
+        "Writing & verifying TAU OS USB drive (pkexec)…",
+        65,
+        drive_id.to_string(),
+    );
     let total = fs::metadata(image_path).map_err(|e| e.to_string())?.len();
+    let script = "set -e; umount \"$2\"* 2>/dev/null || true; dd if=\"$1\" of=\"$2\" bs=4M conv=fsync status=none; sync; actual=$(head -c \"$3\" \"$2\" | sha256sum | awk '{print $1}'); [ \"$actual\" = \"$4\" ] || { echo \"USB post-write SHA-256 mismatch: expected $4 got $actual\" >&2; exit 2; }";
     let out = Command::new("pkexec")
         .args([
-            "dd",
-            &format!("if={}", image_path.display()),
-            &format!("of={drive_id}"),
-            "bs=4M",
-            "conv=fsync",
-            "status=none",
+            "sh",
+            "-c",
+            script,
+            "--",
+            &image_path.to_string_lossy(),
+            drive_id,
+            &total.to_string(),
+            expected_sha256,
         ])
         .output()
-        .map_err(|e| format!("pkexec dd failed: {e}"))?;
+        .map_err(|e| format!("pkexec dd/verify failed: {e}"))?;
     if !out.status.success() {
         return Err(format!(
-            "USB write failed: {}",
+            "USB write/verify failed: {}",
             String::from_utf8_lossy(&out.stderr).trim()
         ));
     }
@@ -897,15 +1390,16 @@ async fn flash_drive(
         fs::write(&firstboot_path, &fb_json)
             .map_err(|e| format!("Could not save {}: {e}", firstboot_path.display()))?;
 
-        // 4. Write raw image blocks to the verified removable USB drive
-        let bytes_written = write_image_to_removable_drive(&app, &image_path, &drive_id)?;
+        // 4. Prepare removable USB, write raw image blocks, and verify SHA-256 read-back
+        let bytes_written =
+            write_image_to_removable_drive(&app, &image_path, &drive_id, &actual_sha)?;
 
         emit_progress(
             &app,
-            "TAU OS USB drive ready!",
+            "TAU OS USB drive verified & ready!",
             100,
             format!(
-                "Wrote {:.1} MB to {} (customization saved to {})",
+                "Wrote & SHA-256 verified {:.1} MB on {} (customization saved to {})",
                 bytes_written as f64 / (1024.0 * 1024.0),
                 drive_id,
                 firstboot_path.display()
@@ -918,7 +1412,7 @@ async fn flash_drive(
             drive_id,
             bytes_written,
             sha256: actual_sha,
-            message: "TAU OS image downloaded, verified, and written to your USB drive.".into(),
+            message: "TAU OS image downloaded, written, and SHA-256 verified on your USB drive.".into(),
         })
     })
     .await
@@ -997,5 +1491,39 @@ mod tests {
         assert_eq!(parsed["rdp"], true);
         assert_eq!(parsed["skin"], "modern");
         assert_eq!(parsed["language"], "en");
+    }
+
+    #[test]
+    fn prepares_windows_disk_helpers_safely() {
+        assert_eq!(parse_windows_disk_number(r"\\.\PhysicalDrive2").unwrap(), 2);
+        assert!(parse_windows_disk_number("/dev/disk0").is_err());
+
+        let script = build_diskpart_clean_script(3);
+        assert!(script.contains("select disk 3"));
+        assert!(script.contains("attributes disk clear readonly noerr"));
+        assert!(script.contains("\r\nclean\r\n"));
+
+        assert_eq!(align_sector_size(1, 4096), 4096);
+        assert_eq!(align_sector_size(4096, 4096), 4096);
+        assert_eq!(align_sector_size(4097, 4096), 8192);
+        assert_eq!(align_sector_size(0, 4096), 0);
+
+        assert_eq!(
+            format_windows_drive_label("SanDisk Ultra", &["E:".into()], "MBR", false),
+            "SanDisk Ultra [E:]"
+        );
+        assert_eq!(
+            format_windows_drive_label("USB Stick", &[], "RAW", true),
+            "USB Stick [RAW • Read-Only]"
+        );
+
+        let payload = b"TAU OS verified USB payload test data!".to_vec();
+        let expected = hex::encode(Sha256::digest(&payload));
+        let mut cursor = std::io::Cursor::new(payload.clone());
+        let verified = verify_written_stream_sha256(&mut cursor, payload.len() as u64, &expected, |_, _| {});
+        assert_eq!(verified.unwrap(), expected);
+
+        let mut bad_cursor = std::io::Cursor::new(b"CORRUPTED USB payload data!!!!!!!!!!!!".to_vec());
+        assert!(verify_written_stream_sha256(&mut bad_cursor, payload.len() as u64, &expected, |_, _| {}).is_err());
     }
 }

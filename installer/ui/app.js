@@ -34,7 +34,7 @@ const I18N = {
     iso_auto_desc: "Auto-downloads the selected TAU OS edition from GitHub Releases into Downloads/TAU-OS/ (or pick a local .iso).",
     browse_iso: "Browse Local .iso…",
     clear_iso: "Use Auto-Download",
-    warn: "Everything currently on the selected USB/SD drive will be erased. Your main computer stays completely untouched. (On Windows, run TAU OS Installer as Administrator to write raw USB blocks.)",
+    warn: "Everything currently on the selected USB/SD drive will be erased. TAU OS Installer automatically unlocks, cleans, and prepares the USB disk before writing the ISO — your internal disk stays untouched.",
     confirm_txt: "I understand this USB/SD drive will be erased to create the TAU OS installer.",
     flash_btn: "Download & Create TAU Drive",
     h3_working: "Creating your TAU OS drive…",
@@ -108,7 +108,7 @@ const I18N = {
     iso_auto_desc: "Télécharge automatiquement l'édition choisie depuis GitHub Releases dans Downloads/TAU-OS/ (ou choisissez un .iso local).",
     browse_iso: "Choisir un .iso local…",
     clear_iso: "Téléchargement auto",
-    warn: "Tout le contenu de la clé USB / carte SD choisie sera effacé. Votre ordinateur principal reste intact. (Sous Windows, lancez l'installeur en tant qu'administrateur pour écrire sur la clé USB.)",
+    warn: "Tout le contenu de la clé USB / carte SD choisie sera effacé. L'installeur démonte, nettoie et prépare automatiquement la clé USB avant d'écrire l'ISO — votre disque interne reste intact.",
     confirm_txt: "Je comprends que cette clé USB / carte SD sera effacée.",
     flash_btn: "Télécharger et créer la clé TAU",
     h3_working: "Création de votre clé TAU OS…",
@@ -182,7 +182,7 @@ const I18N = {
     iso_auto_desc: "Tự tải bản TAU OS đã chọn từ GitHub Releases vào thư mục Downloads/TAU-OS/ (hoặc chọn tệp .iso có sẵn trên máy).",
     browse_iso: "Chọn tệp .iso trên máy…",
     clear_iso: "Dùng tự động tải",
-    warn: "Toàn bộ dữ liệu trên USB/SD được chọn sẽ bị xóa. Máy tính hiện tại của bạn hoàn toàn an toàn. (Trên Windows, hãy mở bằng Run as administrator để ghi USB.)",
+    warn: "Toàn bộ dữ liệu trên USB/SD được chọn sẽ bị xóa. Trình cài đặt tự động tháo phân vùng, dọn sạch và chuẩn bị USB trước khi ghi ISO — ổ cứng trong máy hoàn toàn an toàn.",
     confirm_txt: "Tôi hiểu USB/SD này sẽ bị xóa để tạo bộ cài TAU OS.",
     flash_btn: "Tải xuống & Tạo USB TAU OS",
     h3_working: "Đang tạo USB TAU OS…",
@@ -457,6 +457,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   document.getElementById("refresh-drives").addEventListener("click", async () => {
     await loadDrives();
+  });
+
+  window.addEventListener("focus", () => {
+    const step2 = document.getElementById("step-2");
+    if (step2 && !step2.classList.contains("hidden")) {
+      loadDrives();
+    }
   });
 
   document.getElementById("btn-browse-iso").addEventListener("click", async () => {
