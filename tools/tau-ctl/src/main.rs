@@ -393,7 +393,7 @@ fn cmd_theme(arg: Option<&str>) -> ExitCode {
     if arg == Some("sources") {
         println!("TAU OS Built-in Wallpapers (/usr/share/backgrounds/tau-os/):");
         println!("  Modern/macOS : tau-wave.svg, tau-mac-aqua-blue.svg, tau-mac-os9-stripes.svg, tau-classic-dither.svg");
-        println!("  Old Skool Win: tau-win311-teal.svg, tau-win95-teal.svg, tau-win95-clouds.svg, tau-winxp-hills.svg\n");
+        println!("  Old Skool Win: tau-win311-teal.svg, tau-win95-teal.svg, tau-win95-clouds.jpg, tau-winxp-hills.jpg\n");
         println!("Community XFCE Theme & Icon Sources (extract to ~/.themes or ~/.icons):");
         println!("  Xfce-Look.org (all XFCE themes/icons) : https://www.xfce-look.org/");
         println!("  Chicago95     (Windows 95/98 pack)    : https://github.com/grassmunk/Chicago95");
