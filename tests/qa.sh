@@ -127,7 +127,7 @@ const m = js.match(/const I18N = (\{[\s\S]*?\n\});/);
 if (!m) { console.error("Could not locate I18N block in installer/ui/app.js"); process.exit(1); }
 const I18N = Function("return " + m[1])();
 const langs = ["en", "fr", "vi"];
-const targets = ["pc-full", "old-pc", "pc-lite", "intel-mac", "rpi-arm64"];
+const targets = ["pc-full", "old-pc", "pc-lite", "intel-mac", "arm64-iso", "rpi-arm64"];
 const baseKeys = Object.keys(I18N.en).sort();
 
 for (const l of langs) {
@@ -152,7 +152,7 @@ for (const t of targets) {
 }
 JS
   then
-    ok "Installer UI has complete EN/FR/VI translations and all 5 device targets"
+    ok "Installer UI has complete EN/FR/VI translations and all 6 device targets"
   else
     fail "Installer UI i18n/target check failed"
   fi

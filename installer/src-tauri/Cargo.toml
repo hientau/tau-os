@@ -1,6 +1,6 @@
 [package]
 name = "tau-installer"
-version = "0.1.0"
+version = "0.2.0"
 description = "TAU OS — Turn Anything Usable: Cross-platform USB & SD Card Creator"
 authors = ["Hien Labs"]
 edition = "2021"

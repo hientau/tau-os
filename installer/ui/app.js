@@ -15,6 +15,7 @@ const I18N = {
     pc_title: "TAU Core — Old Windows PC", pc_desc: "Pentium, Celeron, Core i3/i5/i7 laptops & desktops with 4–7 GB RAM.",
     lite_title: "TAU Lite — Ultra-Old (2 GB RAM)", lite_desc: "2 GB RAM netbooks & 32 GB eMMC laptops. Web-only, ultra-light, 150% zRAM.",
     mac_title: "TAU Mac — Intel MacBook (2012–2017)", mac_desc: "MacBook Air & Pro left behind by macOS. Wi-Fi, fan control & Apple keys ready.",
+    arm64_title: "TAU Full ARM64 — UEFI ARM64 PC / VM", arm64_desc: "Bootable UEFI ARM64 live installer with Calamares, AIOS, 4 desktop styles & tuned xrdp.",
     pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Turn a Raspberry Pi into a fast family desktop or web-first computer.",
     custom_heading: "Customize USB First-Boot Options (writes tau-firstboot.json)",
     aios_opt: "<strong>AIOS Starter Workspace</strong> — 4-Cs Markdown workspace, <code>/onboard</code>, <code>/audit</code> &amp; Wiki (recommended on 8 GB+ RAM).",
@@ -29,9 +30,13 @@ const I18N = {
     sub2: "Use any 8 GB+ removable drive. Your computer's internal hard drive is hidden so it can never be erased by mistake.",
     no_drives: "No removable USB or SD drive detected yet. Plug one in and click Refresh.",
     refresh_drives: "Refresh Drives",
-    warn: "Everything currently on the selected USB/SD drive will be erased. Your main computer stays completely untouched.",
+    iso_source_title: "Image Source (Auto-Download or Local .iso)",
+    iso_auto_desc: "Auto-downloads the selected TAU OS edition from GitHub Releases into Downloads/TAU-OS/ (or pick a local .iso).",
+    browse_iso: "Browse Local .iso…",
+    clear_iso: "Use Auto-Download",
+    warn: "Everything currently on the selected USB/SD drive will be erased. Your main computer stays completely untouched. (On Windows, run TAU OS Installer as Administrator to write raw USB blocks.)",
     confirm_txt: "I understand this USB/SD drive will be erased to create the TAU OS installer.",
-    flash_btn: "Create TAU Drive",
+    flash_btn: "Download & Create TAU Drive",
     h3_working: "Creating your TAU OS drive…",
     done_title: "✓ Your TAU OS drive is ready!",
     another: "Create Another Drive",
@@ -39,7 +44,7 @@ const I18N = {
       "pc-full": [
         "Plug this USB drive into your 8 GB+ PC and turn it on.",
         "Tap <kbd>F12</kbd> (or <kbd>Esc</kbd> / <kbd>F9</kbd>) at power-on to open the Boot Menu.",
-        "Choose <strong>TAU OS USB</strong> — your checked AIOS, Remote Desktop &amp; skin options apply automatically on first boot."
+        "Choose <strong>TAU OS USB</strong> — your checked AIOS, Remote Desktop &amp; desktop style options are saved in <code>Downloads/TAU-OS/tau-firstboot.json</code>."
       ],
       "old-pc": [
         "Plug this USB drive into your old PC and turn it on.",
@@ -55,6 +60,11 @@ const I18N = {
         "Plug this USB drive into your Intel MacBook and turn it on.",
         "Immediately hold the <kbd>Option (⌥)</kbd> key until the boot icons appear.",
         "Click the yellow <strong>EFI Boot / TAU OS</strong> icon and enjoy your revived Mac."
+      ],
+      "arm64-iso": [
+        "Plug this USB drive into your UEFI ARM64 PC (or attach the .iso to an ARM64 UEFI VM).",
+        "Open the UEFI Boot Menu and select <strong>TAU OS Full ARM64</strong>.",
+        "Try TAU OS live or launch the guided Calamares installer."
       ],
       "rpi-arm64": [
         "Safely eject the microSD card and insert it into your Raspberry Pi.",
@@ -79,6 +89,7 @@ const I18N = {
     pc_title: "TAU Core — Ancien PC Windows", pc_desc: "Portables et tours Pentium, Celeron, Core i3/i5/i7 avec 4 à 7 Go de RAM.",
     lite_title: "TAU Lite — Très vieux PC (2 Go RAM)", lite_desc: "Netbooks 2 Go RAM et 32 Go eMMC. 100 % web, ultra léger, zRAM 150 %.",
     mac_title: "TAU Mac — MacBook Intel (2012–2017)", mac_desc: "MacBook Air et Pro abandonnés par macOS. Wi-Fi, ventilateur et touches Apple inclus.",
+    arm64_title: "TAU Full ARM64 — PC / VM ARM64 UEFI", arm64_desc: "Clé USB amorçable ARM64 UEFI avec Calamares, AIOS, 4 styles de bureau et xrdp optimisé.",
     pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Transformez un Raspberry Pi en ordinateur familial rapide et simple.",
     custom_heading: "Personnaliser les options au 1er démarrage (tau-firstboot.json)",
     aios_opt: "<strong>Espace AIOS 4-Cs</strong> — Markdown, <code>/onboard</code>, <code>/audit</code> et Wiki (recommandé dès 8 Go de RAM).",
@@ -93,9 +104,13 @@ const I18N = {
     sub2: "Utilisez une clé de 8 Go ou plus. Votre disque interne est masqué pour éviter toute erreur.",
     no_drives: "Aucune clé USB ou carte SD détectée. Branchez-en une et cliquez sur Actualiser.",
     refresh_drives: "Actualiser",
-    warn: "Tout le contenu de la clé USB / carte SD choisie sera effacé. Votre ordinateur principal reste intact.",
+    iso_source_title: "Source de l'image (Téléchargement auto ou .iso local)",
+    iso_auto_desc: "Télécharge automatiquement l'édition choisie depuis GitHub Releases dans Downloads/TAU-OS/ (ou choisissez un .iso local).",
+    browse_iso: "Choisir un .iso local…",
+    clear_iso: "Téléchargement auto",
+    warn: "Tout le contenu de la clé USB / carte SD choisie sera effacé. Votre ordinateur principal reste intact. (Sous Windows, lancez l'installeur en tant qu'administrateur pour écrire sur la clé USB.)",
     confirm_txt: "Je comprends que cette clé USB / carte SD sera effacée.",
-    flash_btn: "Créer la clé TAU",
+    flash_btn: "Télécharger et créer la clé TAU",
     h3_working: "Création de votre clé TAU OS…",
     done_title: "✓ Votre clé TAU OS est prête !",
     another: "Créer une autre clé",
@@ -103,7 +118,7 @@ const I18N = {
       "pc-full": [
         "Branchez la clé USB dans votre PC (8 Go+ RAM) et allumez-le.",
         "Appuyez sur <kbd>F12</kbd> (ou <kbd>Échap</kbd> / <kbd>F9</kbd>) au démarrage pour le menu de démarrage.",
-        "Choisissez <strong>TAU OS USB</strong> — vos options AIOS, Bureau à distance et thème s'appliquent automatiquement."
+        "Choisissez <strong>TAU OS USB</strong> — vos options sont enregistrées dans <code>Downloads/TAU-OS/tau-firstboot.json</code>."
       ],
       "old-pc": [
         "Branchez la clé USB dans l'ancien PC et allumez-le.",
@@ -119,6 +134,11 @@ const I18N = {
         "Branchez la clé USB dans votre MacBook Intel et allumez-le.",
         "Maintenez la touche <kbd>Option (⌥)</kbd> jusqu'à l'affichage des disques.",
         "Cliquez sur l'icône jaune <strong>EFI Boot / TAU OS</strong>."
+      ],
+      "arm64-iso": [
+        "Branchez la clé USB dans votre appareil ARM64 UEFI (ou montez le .iso dans une VM ARM64).",
+        "Ouvrez le menu UEFI et choisissez <strong>TAU OS Full ARM64</strong>.",
+        "Essayez en direct ou lancez l'installeur guidé Calamares."
       ],
       "rpi-arm64": [
         "Éjectez la carte microSD et insérez-la dans votre Raspberry Pi.",
@@ -143,6 +163,7 @@ const I18N = {
     pc_title: "TAU Core — Máy Windows cũ", pc_desc: "Laptop & PC Pentium, Celeron, Core i3/i5/i7 RAM 4–7 GB.",
     lite_title: "TAU Lite — Máy rất cũ (2 GB RAM)", lite_desc: "Netbook RAM 2 GB, ổ eMMC 32 GB. Tập trung web, siêu nhẹ, zRAM 150%.",
     mac_title: "TAU Mac — MacBook Intel (2012–2017)", mac_desc: "MacBook Air & Pro hết hỗ trợ macOS. Có sẵn Wi-Fi, quạt và phím Apple.",
+    arm64_title: "TAU Full ARM64 — Máy / VM ARM64 UEFI", arm64_desc: "Bộ cài USB ARM64 UEFI có sẵn Calamares, AIOS, 4 kiểu giao diện và xrdp tối ưu.",
     pi_title: "TAU Pi — Raspberry Pi 4 / 5 / 400", pi_desc: "Biến Raspberry Pi thành máy tính gia đình nhanh, gọn, dễ dùng.",
     custom_heading: "Tùy chọn khi tạo USB (ghi vào tau-firstboot.json)",
     aios_opt: "<strong>Không gian AIOS 4-Cs</strong> — Markdown, <code>/onboard</code>, <code>/audit</code> và Wiki (khuyên dùng từ 8 GB RAM).",
@@ -157,9 +178,13 @@ const I18N = {
     sub2: "Dùng USB/SD từ 8 GB trở lên. Ổ cứng trong máy được ẩn hoàn toàn để không bao giờ xóa nhầm.",
     no_drives: "Chưa thấy USB hoặc thẻ SD nào. Hãy cắm vào rồi bấm Làm mới.",
     refresh_drives: "Làm mới ổ đĩa",
-    warn: "Toàn bộ dữ liệu trên USB/SD được chọn sẽ bị xóa. Máy tính hiện tại của bạn hoàn toàn an toàn.",
+    iso_source_title: "Nguồn tệp ảnh (Tự tải về hoặc chọn .iso có sẵn)",
+    iso_auto_desc: "Tự tải bản TAU OS đã chọn từ GitHub Releases vào thư mục Downloads/TAU-OS/ (hoặc chọn tệp .iso có sẵn trên máy).",
+    browse_iso: "Chọn tệp .iso trên máy…",
+    clear_iso: "Dùng tự động tải",
+    warn: "Toàn bộ dữ liệu trên USB/SD được chọn sẽ bị xóa. Máy tính hiện tại của bạn hoàn toàn an toàn. (Trên Windows, hãy mở bằng Run as administrator để ghi USB.)",
     confirm_txt: "Tôi hiểu USB/SD này sẽ bị xóa để tạo bộ cài TAU OS.",
-    flash_btn: "Tạo USB TAU OS",
+    flash_btn: "Tải xuống & Tạo USB TAU OS",
     h3_working: "Đang tạo USB TAU OS…",
     done_title: "✓ USB TAU OS đã sẵn sàng!",
     another: "Tạo USB khác",
@@ -167,7 +192,7 @@ const I18N = {
       "pc-full": [
         "Cắm USB này vào máy 8 GB+ RAM rồi bấm nút nguồn.",
         "Bấm liên tục <kbd>F12</kbd> (hoặc <kbd>Esc</kbd> / <kbd>F9</kbd>) để mở Boot Menu.",
-        "Chọn <strong>TAU OS USB</strong> — các tùy chọn AIOS, Remote Desktop và giao diện sẽ tự áp dụng ở lần mở đầu tiên."
+        "Chọn <strong>TAU OS USB</strong> — tùy chọn của bạn được lưu tại <code>Downloads/TAU-OS/tau-firstboot.json</code>."
       ],
       "old-pc": [
         "Cắm USB này vào máy cũ rồi bấm nút nguồn.",
@@ -184,6 +209,11 @@ const I18N = {
         "Giữ ngay phím <kbd>Option (⌥)</kbd> đến khi hiện biểu tượng ổ đĩa.",
         "Chọn biểu tượng màu vàng <strong>EFI Boot / TAU OS</strong>."
       ],
+      "arm64-iso": [
+        "Cắm USB vào máy ARM64 UEFI (hoặc gắn tệp .iso vào máy ảo ARM64 UEFI).",
+        "Mở UEFI Boot Menu và chọn <strong>TAU OS Full ARM64</strong>.",
+        "Dùng thử trực tiếp hoặc mở trình cài đặt Calamares."
+      ],
       "rpi-arm64": [
         "Tháo an toàn thẻ microSD rồi cắm vào Raspberry Pi.",
         "Nối màn hình HDMI, bàn phím, chuột và nguồn điện.",
@@ -198,6 +228,7 @@ const TARGET_LABEL_KEYS = {
   "old-pc": "pc_title",
   "pc-lite": "lite_title",
   "intel-mac": "mac_title",
+  "arm64-iso": "arm64_title",
   "rpi-arm64": "pi_title"
 };
 
@@ -205,6 +236,7 @@ let lang = "en";
 let selectedTarget = "old-pc";
 let recommendedMatchTarget = null;
 let selectedDrive = null;
+let localIsoPath = null;
 
 function tauriInvoke(cmd, args) {
   if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === "function") {
@@ -224,6 +256,19 @@ function collectFirstBootOptions() {
     skin: document.getElementById("opt-skin")?.value || "modern",
     language: lang
   };
+}
+
+function updateIsoSourceUI() {
+  const label = document.getElementById("local-iso-label");
+  const clearBtn = document.getElementById("btn-clear-iso");
+  if (!label || !clearBtn) return;
+  if (localIsoPath) {
+    label.textContent = `Local image: ${localIsoPath}`;
+    clearBtn.classList.remove("hidden");
+  } else {
+    label.textContent = I18N[lang].iso_auto_desc;
+    clearBtn.classList.add("hidden");
+  }
 }
 
 function updateSelectedUI() {
@@ -248,6 +293,7 @@ function updateSelectedUI() {
   if (summaryEl) {
     summaryEl.textContent = `${t.selected_prefix} ${t[titleKey]}`;
   }
+  updateIsoSourceUI();
 }
 
 function applyLang() {
@@ -266,7 +312,7 @@ function selectTarget(targetId) {
   const aiosBox = document.getElementById("opt-aios");
   const rdpBox = document.getElementById("opt-rdp");
   const skinSel = document.getElementById("opt-skin");
-  if (targetId === "pc-full") {
+  if (targetId === "pc-full" || targetId === "arm64-iso") {
     if (aiosBox) aiosBox.checked = true;
     if (rdpBox) rdpBox.checked = true;
   } else if (targetId === "pc-lite") {
@@ -293,7 +339,7 @@ async function runHardwareDetect(applyRecommendation) {
 
   const invoked = tauriInvoke("detect_host");
   if (invoked) {
-    badge.textContent = "Native TAU Installer";
+    badge.textContent = "Native TAU Installer v0.2";
     try {
       const info = await invoked;
       const ramPart = info.ram_gb ? ` • ${info.ram_gb} GB RAM` : "";
@@ -413,45 +459,112 @@ document.addEventListener("DOMContentLoaded", () => {
     await loadDrives();
   });
 
+  document.getElementById("btn-browse-iso").addEventListener("click", async () => {
+    const pick = tauriInvoke("pick_local_iso");
+    if (pick) {
+      try {
+        const chosen = await pick;
+        if (chosen) {
+          localIsoPath = chosen;
+          updateIsoSourceUI();
+        }
+      } catch (err) {
+        console.error(err);
+      }
+    } else {
+      const manual = window.prompt("Preview mode: enter path to local .iso (optional):");
+      if (manual) {
+        localIsoPath = manual;
+        updateIsoSourceUI();
+      }
+    }
+  });
+
+  document.getElementById("btn-clear-iso").addEventListener("click", () => {
+    localIsoPath = null;
+    updateIsoSourceUI();
+  });
+
   document.getElementById("back-1").addEventListener("click", () => setStep(1));
 
   document.getElementById("confirm-erase").addEventListener("change", (e) => {
     document.getElementById("start-flash").disabled = !e.target.checked || !selectedDrive;
   });
 
+  if (window.__TAURI__ && window.__TAURI__.event && typeof window.__TAURI__.event.listen === "function") {
+    window.__TAURI__.event.listen("tau-flash-progress", (event) => {
+      const p = event.payload || {};
+      const pbar = document.getElementById("pbar");
+      const pct = document.getElementById("pct-label");
+      const stg = document.getElementById("stage-label");
+      const detail = document.getElementById("detail-label");
+      if (typeof p.percent === "number") {
+        pbar.style.width = `${p.percent}%`;
+        pct.textContent = `${p.percent}%`;
+      }
+      if (p.stage) stg.textContent = p.stage;
+      if (p.detail) detail.textContent = p.detail;
+    });
+  }
+
   document.getElementById("start-flash").addEventListener("click", async () => {
     const opts = collectFirstBootOptions();
-    const detail = document.getElementById("detail-label");
-    const planCall = tauriInvoke("prepare_flash", {
-      target: selectedTarget,
-      driveId: selectedDrive ? selectedDrive.id : "",
-      confirmErase: !!document.getElementById("confirm-erase").checked,
-      options: opts
-    });
-    if (planCall) {
-      try {
-        const plan = await planCall;
-        if (detail) detail.textContent = plan.message;
-      } catch (err) {
-        if (detail) detail.textContent = `Safety check failed: ${err}`;
-        return;
-      }
-    } else if (detail) {
-      detail.textContent = `Preview config prepared (skin: ${opts.skin}, AIOS: ${opts.aios ? "on" : "off"}, RDP: ${opts.rdp ? "on" : "off"})`;
-    }
-
-    setStep(3);
-    const stages = [
-      [18, "Downloading verified TAU OS image from GitHub Releases…"],
-      [42, "Checking SHA-256 security signature…"],
-      [74, "Writing TAU OS to removable drive…"],
-      [90, "Writing tau-firstboot.json customization options…"],
-      [100, "Verifying written blocks…"]
-    ];
-    let idx = 0;
     const pbar = document.getElementById("pbar");
     const pct = document.getElementById("pct-label");
     const stg = document.getElementById("stage-label");
+    const detail = document.getElementById("detail-label");
+    const errBox = document.getElementById("error-box");
+    const errDetail = document.getElementById("error-detail");
+    const doneGuide = document.getElementById("done-guide");
+    const restartBtn = document.getElementById("restart-btn");
+
+    errBox.classList.add("hidden");
+    doneGuide.classList.add("hidden");
+    restartBtn.classList.add("hidden");
+    document.getElementById("h3-title").textContent = I18N[lang].h3_working;
+    pbar.style.width = "3%";
+    pct.textContent = "3%";
+    stg.textContent = localIsoPath ? "Preparing local TAU OS image…" : "Checking GitHub Releases…";
+    detail.textContent = selectedDrive ? `Target USB: ${selectedDrive.id}` : "";
+    setStep(3);
+
+    const flashCall = tauriInvoke("flash_drive", {
+      target: selectedTarget,
+      driveId: selectedDrive ? selectedDrive.id : "",
+      confirmErase: !!document.getElementById("confirm-erase").checked,
+      localIsoPath: localIsoPath,
+      options: opts
+    });
+
+    if (flashCall) {
+      try {
+        const res = await flashCall;
+        pbar.style.width = "100%";
+        pct.textContent = "100%";
+        stg.textContent = res.message;
+        detail.textContent = `SHA-256: ${res.sha256.slice(0, 16)}… • Image: ${res.image_path}`;
+        document.getElementById("h3-title").textContent = I18N[lang].done_title;
+        const ol = document.getElementById("boot-steps");
+        ol.innerHTML = I18N[lang].boot[selectedTarget].map((s) => `<li>${s}</li>`).join("");
+        doneGuide.classList.remove("hidden");
+        restartBtn.classList.remove("hidden");
+      } catch (err) {
+        document.getElementById("h3-title").textContent = "USB creation stopped";
+        stg.textContent = "Action needed";
+        errDetail.textContent = String(err);
+        errBox.classList.remove("hidden");
+        restartBtn.classList.remove("hidden");
+      }
+      return;
+    }
+
+    // Browser-only preview fallback (never runs in native desktop app)
+    const stages = [
+      [25, "Preview: would download TAU OS .iso into Downloads/TAU-OS/…"],
+      [60, "Preview: would verify SHA-256…"],
+      [100, "Preview complete (run the native .exe/.deb/.dmg app to flash real USB drives)."]
+    ];
+    let idx = 0;
     const timer = setInterval(() => {
       const [p, label] = stages[idx];
       pbar.style.width = p + "%";
@@ -463,14 +576,15 @@ document.addEventListener("DOMContentLoaded", () => {
         document.getElementById("h3-title").textContent = I18N[lang].done_title;
         const ol = document.getElementById("boot-steps");
         ol.innerHTML = I18N[lang].boot[selectedTarget].map((s) => `<li>${s}</li>`).join("");
-        document.getElementById("done-guide").classList.remove("hidden");
-        document.getElementById("restart-btn").classList.remove("hidden");
+        doneGuide.classList.remove("hidden");
+        restartBtn.classList.remove("hidden");
       }
     }, 450);
   });
 
   document.getElementById("restart-btn").addEventListener("click", () => {
     document.getElementById("done-guide").classList.add("hidden");
+    document.getElementById("error-box").classList.add("hidden");
     document.getElementById("restart-btn").classList.add("hidden");
     document.getElementById("pbar").style.width = "0%";
     document.getElementById("pct-label").textContent = "0%";

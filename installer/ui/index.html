@@ -409,6 +409,19 @@
         <div class="tag-row"><span class="tag">Broadcom Wi-Fi</span><span class="tag">mbpfan</span></div>
       </button>
 
+      <button type="button" class="card" data-target="arm64-iso" aria-pressed="false">
+        <div class="badge-stack">
+          <span class="badge match-pill hidden" data-i18n="best_match">★ Best match for this PC</span>
+          <span class="selected-pill hidden">✓ Selected</span>
+        </div>
+        <div class="card-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h6v6H9z"/></svg>
+        </div>
+        <h3 data-i18n="arm64_title">TAU Full ARM64 — UEFI ARM64 PC / VM</h3>
+        <p data-i18n="arm64_desc">Bootable UEFI ARM64 live installer with Calamares, AIOS, 4 desktop styles &amp; tuned xrdp.</p>
+        <div class="tag-row"><span class="tag">arm64 UEFI</span><span class="tag">~1.5 GB</span><span class="tag">AIOS + RDP</span></div>
+      </button>
+
       <button type="button" class="card" data-target="rpi-arm64" aria-pressed="false">
         <div class="badge-stack">
           <span class="badge match-pill hidden" data-i18n="best_match">★ Best match for this PC</span>
@@ -479,9 +492,22 @@
 
     <div id="drive-list"></div>
 
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
+        <div>
+          <strong style="font-size:13.5px;color:var(--accent)" data-i18n="iso_source_title">Image Source (Auto-Download or Local .iso)</strong>
+          <div style="font-size:12px;color:var(--muted);margin-top:2px" id="local-iso-label" data-i18n="iso_auto_desc">Auto-downloads the selected TAU OS edition from GitHub Releases into Downloads/TAU-OS/ (or pick a local .iso).</div>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-browse-iso" data-i18n="browse_iso">Browse Local .iso…</button>
+          <button type="button" class="btn btn-ghost btn-sm hidden" id="btn-clear-iso" data-i18n="clear_iso">Use Auto-Download</button>
+        </div>
+      </div>
+    </div>
+
     <div class="safety-note">
       <span>⚠️</span>
-      <div data-i18n="warn">Everything currently on the selected USB/SD drive will be erased. Your main computer stays completely untouched.</div>
+      <div data-i18n="warn">Everything currently on the selected USB/SD drive will be erased. Your main computer stays completely untouched. (On Windows, run TAU OS Installer as Administrator to write raw USB blocks.)</div>
     </div>
 
     <label class="check-row">
@@ -509,6 +535,11 @@
       <div style="font-size:12px;color:var(--muted)" id="detail-label">Safe removable target verified</div>
     </div>
 
+    <div class="boot-box hidden" id="error-box" style="background:rgba(239,68,68,0.1);border-color:rgba(239,68,68,0.45)">
+      <strong style="color:#f87171" id="error-title">Could not complete USB write</strong>
+      <div id="error-detail" style="margin-top:6px;font-size:13px;line-height:1.5;color:#fecaca;word-break:break-word"></div>
+    </div>
+
     <div class="boot-box hidden" id="done-guide">
       <strong style="color:var(--ok)" data-i18n="done_title">✓ Your TAU OS drive is ready!</strong>
       <ol id="boot-steps"></ol>
@@ -521,7 +552,7 @@
   </section>
 </main>
 
-<footer>TAU OS v0.1 • Free &amp; Open Source • Zero Tracking • Quad9 Scam Protection</footer>
+<footer>TAU OS v0.2 • Free &amp; Open Source • Zero Tracking • Quad9 Scam Protection</footer>
 <script src="app.js" defer></script>
 </body>
 </html>
