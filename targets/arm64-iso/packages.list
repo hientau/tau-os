@@ -1,0 +1,31 @@
+# TAU OS Full ARM64 UEFI bootable live installer packages (Debian 12 Bookworm arm64)
+
+# Live graphical installer (Easy / Pro modes) & UEFI boot support
+calamares
+calamares-settings-debian
+zenity
+grub-efi-arm64
+efibootmgr
+
+# Broad ARM64 firmware, Wi-Fi & Mesa graphics acceleration
+firmware-linux
+firmware-linux-nonfree
+firmware-iwlwifi
+firmware-realtek
+firmware-atheros
+firmware-brcm80211
+firmware-misc-nonfree
+mesa-va-drivers
+mesa-vulkan-drivers
+
+# TAU Full: Remote Desktop (xrdp + noVNC), SSH, power & AIOS CLI utilities
+openssh-server
+xrdp
+xorgxrdp
+novnc
+websockify
+tlp
+btop
+ufw
+git
+python3

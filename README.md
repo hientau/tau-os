@@ -111,10 +111,11 @@ TAU OS includes a dedicated **VirtIO + `cloud-init` + QEMU Guest Agent + LightDM
    - **With Microsoft Remote Desktop (`xrdp`, recommended):** open `ssh -N -L 13389:127.0.0.1:3389 tau@<your-instance-public-ip>` (or connect over Tailscale) and open Windows Remote Desktop (`mstsc`) or macOS **Windows App** to **`127.0.0.1:13389`**.
    - **With Browser Remote Desktop (`noVNC`, optional):** run `sudo apt install -y novnc websockify` and forward port `6080` over SSH or `tailscale serve` to connect from any browser tab with zero client install.
 
-## Run on Windows 11 ARM64 (Samsung Galaxy Book / Snapdragon) & Apple Silicon Macs
-Because Snapdragon laptops lack upstream bare-metal Linux drivers, TAU OS provides a native **ARM64 VM target** (`.github/workflows/build-arm64-vm.yml` / `./build/build-arm64-vm.sh`) that runs at near-native ARM64 speed with zero cloud bill:
-- **Windows 11 ARM64 (Hyper-V):** Extract `tau-os-0.1-arm64-vm.vhdx.xz` → open **Hyper-V Manager → New → Virtual Machine (Generation 2)** → disable Secure Boot → attach the `.vhdx` disk → boot and sign in as `tau` (initial password `tau`, prompted to change on first login).
-- **Apple Silicon Mac (UTM):** Import `tau-os-0.1-arm64-vm.qcow2` into [UTM](https://mac.getutm.app/) (Virtualize → Linux → UEFI boot).
+## Run on Windows 11 ARM64 (Samsung Galaxy Book / Snapdragon), Apple Silicon Macs & UEFI ARM64 PCs
+- **Bootable Full ARM64 UEFI `.iso` (Live USB + Calamares installer):** Run **Build TAU OS Full ARM64 UEFI ISO** (`.github/workflows/build-arm64-iso.yml` on native `ubuntu-24.04-arm`, or `./build/build-arm64-iso.sh --profile public`) for generic UEFI ARM64 PCs, workstations, and UEFI VMs (UTM / QEMU / Hyper-V Gen2). Ships with **4-Cs AIOS**, **4 desktop styles**, **Calamares Easy/Pro**, tuned `xrdp`, and `noVNC`.
+- **Pre-installed ARM64 VM (`.vhdx.xz` / `.qcow2`):** For Snapdragon laptops (e.g., Samsung Galaxy Book) that cannot boot generic bare-metal Linux USBs due to proprietary board DTBs, use the **ARM64 VM target** (`.github/workflows/build-arm64-vm.yml` / `./build/build-arm64-vm.sh`):
+  - **Windows 11 ARM64 (Hyper-V):** Extract `tau-os-0.1-arm64-vm.vhdx.xz` → open **Hyper-V Manager → New → Virtual Machine (Generation 2)** → disable Secure Boot → attach the `.vhdx` disk → boot and sign in as `tau` (initial password `tau`, prompted to change on first login).
+  - **Apple Silicon Mac (UTM):** Import `tau-os-0.1-arm64-vm.qcow2` into [UTM](https://mac.getutm.app/) (Virtualize → Linux → UEFI boot).
 
 ## Known Hardware Caveats
 - **Intel / AMD (`x86_64`) Chromebooks:** Supported after enabling Developer Mode and flashing MrChromebox open-source UEFI firmware (some models need `chromebook-linux-audio` for internal speakers).

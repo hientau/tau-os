@@ -100,6 +100,20 @@
       "url": "https://github.com/hientau/tau-os/releases/download/v0.1.0/tau-os-0.1-arm64-vm.vhdx.xz",
       "mirrors": [],
       "sha256": "REPLACE_AFTER_RELEASE_BUILD"
+    },
+    {
+      "id": "arm64-full-iso",
+      "name": "TAU OS Full ARM64 UEFI Installer",
+      "target_device": "Generic UEFI ARM64 PC / Workstation / VM",
+      "arch": "arm64",
+      "min_ram_gb": 8,
+      "idle_ram_mb": 450,
+      "image_size_gb": 1.5,
+      "format": "iso",
+      "highlights": ["Bootable UEFI GRUB ARM64 live ISO + Calamares", "Pre-installed 4-Cs AIOS + 4 desktop styles", "Localhost-only xrdp + noVNC"],
+      "url": "https://github.com/hientau/tau-os/releases/download/v0.1.0/tau-os-0.1-full-public-arm64.iso",
+      "mirrors": [],
+      "sha256": "REPLACE_AFTER_RELEASE_BUILD"
     }
   ]
 }

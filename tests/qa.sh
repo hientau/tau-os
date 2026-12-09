@@ -50,7 +50,7 @@ for jf in ["releases.example.json", "installer/src-tauri/tauri.conf.json", "comm
         data = json.load(open(jf, encoding="utf-8"))
         if jf == "releases.example.json":
             ids = [e["id"] for e in data.get("editions", [])]
-            assert ids == ["pc-lite", "pc-core", "pc-full", "intel-mac", "rpi-arm64", "openstack-virtio", "arm64-vm"], f"Unexpected editions: {ids}"
+            assert ids == ["pc-lite", "pc-core", "pc-full", "intel-mac", "rpi-arm64", "openstack-virtio", "arm64-vm", "arm64-full-iso"], f"Unexpected editions: {ids}"
             for e in data.get("editions", []):
                 assert isinstance(e.get("mirrors"), list), f"Edition {e.get('id')} missing mirrors array"
     except Exception as e:

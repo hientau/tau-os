@@ -1,0 +1,39 @@
+name: Build TAU OS Full ARM64 UEFI ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      profile:
+        description: "Build profile (public or personal)"
+        required: true
+        default: "public"
+        type: choice
+        options:
+          - public
+          - personal
+
+jobs:
+  build-arm64-iso:
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build native arm64 tau-ctl binary
+        run: |
+          cd tools/tau-ctl
+          cargo build --release
+
+      - name: Build TAU OS Full ARM64 UEFI ISO inside Debian Bookworm container
+        run: |
+          chmod +x build/build-arm64-iso.sh
+          ./build/build-arm64-iso.sh --profile "${{ inputs.profile }}" --out ./dist
+
+      - name: Upload ARM64 ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tau-os-0.1-full-${{ inputs.profile }}-arm64-iso
+          path: |
+            dist/tau-os-*-arm64.iso
+            dist/tau-os-*-arm64.iso.sha256
+          retention-days: 14
